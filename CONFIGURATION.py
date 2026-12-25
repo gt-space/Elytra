@@ -24,22 +24,22 @@ APOGEE                  = True      # stop there
 # Files
 # ============================================================================
 
-LAYOUT_MAP              = "LAYOUT_MAP.h5"
-BILL_OF_MATERIALS       = "BILL_OF_MATERIALS.csv"
-AERODYNAMICS_MAP        = "AERODYNAMICS_MAP.h5"
+LAYOUT_MAP              = "Resources/LAYOUT_MAP.h5"
+BILL_OF_MATERIALS       = "Resources/BILL_OF_MATERIALS.csv"
+AERODYNAMICS_MAP        = "Resources/AERODYNAMICS_MAP.h5"
 
-FLUIDS_MAP              = "FLUIDS_MAP.h5"
+FLUIDS_MAP              = "Resources/FLUIDS_MAP.h5"
 OXIDIZER_GROUP          = "oxygen"
 FUEL_GROUP              = "fuel"
 PRESSURANT_GROUP        = "pressurant"
 
-ENGINE_MAP              = "ENGINE_MAP.h5"
+ENGINE_MAP              = "Resources/ENGINE_MAP.h5"
 ENGINE_GROUP            = "engine"
 
-ATMOSPHERE_MAP          = "ATMOSPHERE_MAP.h5"
+ATMOSPHERE_MAP          = "Resources/ATMOSPHERE_MAP.h5"
 ATMOSPHERE_GROUP        = "atmosphere"
 
-TERRAIN_MAP             = "TERRAIN_MAP.h5"
+TERRAIN_MAP             = "Resources/TERRAIN_MAP.h5"
 TERRAIN_GROUP           = "terrain"
 
 
