@@ -1,0 +1,141 @@
+import numpy as np
+from scipy.interpolate import interpn
+from fullflow import (
+    Map,
+    State,
+    StateArray,
+)
+from fulldof import (
+    Earth,
+    Gravity,
+    Location,
+)
+
+import CONFIGURATION as CONFIG
+from Vehicle import (
+    Vehicle,
+    TERRAIN_MAP,
+    CG_POSITION,
+    POSITION_ECEF,
+    POSITION_ECI,
+    VELOCITY,
+    EARTH_RATE_LAUNCH,
+    LATITUDE,
+    LONGITUDE,
+    ALTITUDE,
+    ALTITUDE_RATE,
+    TERRAIN_HEIGHT,
+    HEIGHT_ABOVE_TERRAIN,
+    AMBIENT_PRESSURE,
+    AMBIENT_TEMPERATURE,
+    AMBIENT_DENSITY,
+    AMBIENT_SPEED_OF_SOUND,
+    GRAVITY,
+)
+
+
+# ---- Launch Site ---- #
+PAD_HEIGHT = float(interpn(
+    (
+        TERRAIN_MAP.read(f"{CONFIG.TERRAIN_GROUP}/axes/latitude"),
+        TERRAIN_MAP.read(f"{CONFIG.TERRAIN_GROUP}/axes/longitude"),
+    ),
+    TERRAIN_MAP.read(f"{CONFIG.TERRAIN_GROUP}/outputs/height"),
+    [[CONFIG.LATITUDE, CONFIG.LONGITUDE]],
+)[0])
+
+VehicleEarth = Earth(
+    "Earth",
+    Vehicle,
+    latitude=CONFIG.LATITUDE,
+    longitude=CONFIG.LONGITUDE,
+    height=PAD_HEIGHT,
+    rotation_rate=7.292115e-5 if CONFIG.EARTH_ROTATION else 0.0,
+    angular_velocity=EARTH_RATE_LAUNCH,
+)
+
+
+# ---- Location ---- #
+# East, north and up at the vehicle, in launch axes. The two are the same on the pad.
+LOCAL_TO_LAUNCH = StateArray([[State(float(i == j)) for j in range(3)] for i in range(3)])
+
+VehicleLocation = Location(
+    "Location",
+    Vehicle,
+    earth=VehicleEarth,
+    position=CG_POSITION,
+    latitude=LATITUDE,
+    longitude=LONGITUDE,
+    altitude=ALTITUDE,
+    local_to_launch=LOCAL_TO_LAUNCH,
+)
+
+UP_X, UP_Y, UP_Z = LOCAL_TO_LAUNCH[:, 2]
+ALTITUDE_RATE <<= UP_X * VELOCITY[0] + UP_Y * VELOCITY[1] + UP_Z * VELOCITY[2]
+
+
+# ---- Inertial Position ---- #
+# ECI shares ECEF's origin and +Z axis, and lines up with it at launch (t = 0).
+def ecef_to_eci_matrix(time, earth_rate):
+    """Rotation from ECEF to ECI, with time in seconds since launch."""
+    sine, cosine = np.sin(earth_rate * time), np.cos(earth_rate * time)
+
+    return np.array([
+        [cosine, -sine, 0.0],
+        [  sine, cosine, 0.0],
+        [   0.0,   0.0, 1.0],
+    ])
+
+
+ROTATION_ECEF_TO_ECI = State()
+ROTATION_ECEF_TO_ECI <<= lambda: ecef_to_eci_matrix(Vehicle.time.value, VehicleEarth.rotation_rate.value)
+
+POSITION_ECEF <<= VehicleEarth.site + VehicleEarth.launch_to_earth @ CG_POSITION
+POSITION_ECI <<= ROTATION_ECEF_TO_ECI @ POSITION_ECEF
+
+
+# ---- Gravity ---- #
+VehicleGravity = Gravity(
+    "Gravity",
+    Vehicle,
+    earth=VehicleEarth,
+    position=CG_POSITION,
+    gravity=GRAVITY,
+)
+
+
+# ---- Atmosphere ---- #
+Atmosphere = Map.from_hdf5(
+    "Atmosphere",
+    Vehicle,
+    CONFIG.ATMOSPHERE_MAP,
+    group=CONFIG.ATMOSPHERE_GROUP,
+    inputs={
+        "altitude": ALTITUDE,
+        "latitude": LATITUDE,
+        "longitude": LONGITUDE,
+    },
+    extrapolate=False,
+)
+
+AMBIENT_PRESSURE <<= Atmosphere.pressure
+AMBIENT_TEMPERATURE <<= Atmosphere.temperature
+AMBIENT_DENSITY <<= Atmosphere.density
+AMBIENT_SPEED_OF_SOUND <<= Atmosphere.speed_of_sound
+
+
+# ---- Terrain ---- #
+Terrain = Map.from_hdf5(
+    "Terrain",
+    Vehicle,
+    CONFIG.TERRAIN_MAP,
+    group=CONFIG.TERRAIN_GROUP,
+    inputs={
+        "latitude": LATITUDE,
+        "longitude": LONGITUDE,
+    },
+    extrapolate=False,
+)
+
+TERRAIN_HEIGHT <<= Terrain.height
+HEIGHT_ABOVE_TERRAIN <<= ALTITUDE - TERRAIN_HEIGHT

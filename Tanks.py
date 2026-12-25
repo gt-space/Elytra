@@ -12,7 +12,6 @@ from fullflow import (
 import CONFIGURATION as CONFIG
 from Vehicle import (
     Vehicle,
-    LAYOUT_MAP,
     OX_TANK_ULLAGE_MASS,
     FUEL_TANK_ULLAGE_MASS,
     OX_TANK_LIQUID_MASS,
@@ -33,11 +32,10 @@ from Vehicle import (
     FUEL_TANK_ULLAGE_DENSITY,
     OX_TANK_LIQUID_DENSITY,
     FUEL_TANK_LIQUID_DENSITY,
-    OX_TANK_SURFACE_OFFSET,
-    FUEL_TANK_SURFACE_OFFSET,
+    OX_TANK_DEPTH,
+    FUEL_TANK_DEPTH,
     OX_HEAD_PRESSURE,
     FUEL_HEAD_PRESSURE,
-    LIQUID_SETTLING_DIRECTION_BODY,
     OX_RELIEF_STATE,
     FUEL_RELIEF_STATE,
     OMV_STATE,
@@ -47,16 +45,18 @@ from Vehicle import (
     OX_SYSTEM_MASS_FLOW,
     FUEL_SYSTEM_MASS_FLOW,
     AMBIENT_PRESSURE,
-    ACCELERATION,
-    GRAVITY,
+    GROUND_SUPPORT_ACTIVE,
+    THRUST_BODY,
+    AERODYNAMIC_FORCE_BODY,
+    WEIGHT_BODY,
+    WET_MASS,
 )
-from .Pressurization import (
+from Pressurization import (
     OX_PRESSURANT_FLOW,
     FUEL_PRESSURANT_FLOW,
     OX_PRESSURANT_TOTAL_ENTHALPY,
     FUEL_PRESSURANT_TOTAL_ENTHALPY,
 )
-from .HeadPressure import HeadPressure
 
 
 # ---- Property Maps ---- #
@@ -194,33 +194,19 @@ FuelTankLiquid = Volume(
     mass_flow_out=FUEL_SYSTEM_MASS_FLOW,
 )
 
-# What the liquid feels: acceleration minus gravity (only its magnitude is used).
-EFFECTIVE_ACCELERATION = StateArray([State() for _ in range(3)])
-EFFECTIVE_ACCELERATION <<= ACCELERATION - GRAVITY
+# What the liquid feels, which is everything but gravity, or the pad holding the vehicle up.
+# It comes from the forces and not from the acceleration, which would be a loop: head pressure sets
+# the flow, the flow sets the thrust, and the thrust sets the acceleration.
+FELT_ACCELERATION = StateArray([State() for _ in range(3)])
+FELT_ACCELERATION <<= (
+    (1.0 - GROUND_SUPPORT_ACTIVE) * (THRUST_BODY + AERODYNAMIC_FORCE_BODY)
+    - GROUND_SUPPORT_ACTIVE * WEIGHT_BODY
+) / WET_MASS
 
+# Each tank drains from its lowest point
+OX_HEAD_PRESSURE <<= OX_TANK_LIQUID_DENSITY * FELT_ACCELERATION.norm() * OX_TANK_DEPTH
+FUEL_HEAD_PRESSURE <<= FUEL_TANK_LIQUID_DENSITY * FELT_ACCELERATION.norm() * FUEL_TANK_DEPTH
 
-
-OxHeadPressure = HeadPressure(
-    "Ox Head Pressure",
-    Vehicle,
-    position_body=LAYOUT_MAP.read(f"ports/{CONFIG.OX_TANK_GROUP}_outlet/position_body"),
-    density=OX_TANK_LIQUID_DENSITY,
-    settling_direction=LIQUID_SETTLING_DIRECTION_BODY,
-    effective_acceleration=EFFECTIVE_ACCELERATION,
-    surface_offset=OX_TANK_SURFACE_OFFSET,
-    delta_pressure=OX_HEAD_PRESSURE,
-)
-
-FuelHeadPressure = HeadPressure(
-    "Fuel Head Pressure",
-    Vehicle,
-    position_body=LAYOUT_MAP.read(f"ports/{CONFIG.FUEL_TANK_GROUP}_outlet/position_body"),
-    density=FUEL_TANK_LIQUID_DENSITY,
-    settling_direction=LIQUID_SETTLING_DIRECTION_BODY,
-    effective_acceleration=EFFECTIVE_ACCELERATION,
-    surface_offset=FUEL_TANK_SURFACE_OFFSET,
-    delta_pressure=FUEL_HEAD_PRESSURE,
-)
 
 
 OxUllageBalance = Balance(

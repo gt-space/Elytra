@@ -15,8 +15,14 @@ from Vehicle import (
     FMV_STATE,
     GROUND_SUPPORT_ACTIVE,
     OX_TANK_LIQUID_VOLUME,
-    FUEL_TANK_LIQUID_VOLUME
+    FUEL_TANK_LIQUID_VOLUME,
+    ALTITUDE_RATE,
 )
+
+
+# ============================================================================
+# Main Valves
+# ============================================================================
 
 OxLowLiquidLine = fplt.Trace(
     x=[0.0, CONFIG.T_FINAL],
@@ -67,8 +73,8 @@ LowPropellantEvent = Sequence(
 
 
 # ---- Startup ---- #
-if not 0.0 < CONFIG.MAIN_VALVE_OPEN_TIME < CONFIG.T_FINAL:
-    raise ValueError("MAIN_VALVE_OPEN_TIME must be inside the transient interval")
+if not 0.0 < CONFIG.MAIN_VALVE_OPEN_TIME < CONFIG.RELEASE_TIME < CONFIG.T_FINAL:
+    raise ValueError("The main valves must open before the release, inside the transient interval")
 
 OpenMainValves = fplt.Trace(
     x=[0.0, CONFIG.T_FINAL],
@@ -97,7 +103,7 @@ MainValveSequence = Sequence("Main Valve Sequence", Vehicle)
 
 MainValveSequence.command(FMV_STATE, OpenMainValves, condition=CONFIG.MAIN_VALVE_OPEN_TIME)
 MainValveSequence.command(OMV_STATE, OpenMainValves, condition=CONFIG.MAIN_VALVE_OPEN_TIME)
-MainValveSequence.command(GROUND_SUPPORT_ACTIVE, ReleaseGroundSupport, condition=CONFIG.MAIN_VALVE_OPEN_TIME)
+MainValveSequence.command(GROUND_SUPPORT_ACTIVE, ReleaseGroundSupport, condition=CONFIG.RELEASE_TIME)
 
 # Register shutdown last so it overrides the startup commands.
 
@@ -106,3 +112,53 @@ MainValveSequence.command(OMV_STATE, CloseMainValves, condition=(OxLiquidSensor,
 
 MainValveSequence.command(FMV_STATE, CloseMainValves, condition=(FuelLiquidSensor, "Fuel Low Liquid"))
 MainValveSequence.command(OMV_STATE, CloseMainValves, condition=(FuelLiquidSensor, "Fuel Low Liquid"))
+
+
+# ============================================================================
+# Apogee
+# ============================================================================
+
+APOGEE_STATE = State(0.0)
+
+
+def DetectApogee(t, altitude_rate, state):
+    if altitude_rate is None:
+        return state
+
+    if state == 0.0 and altitude_rate > 0.1:
+        return 1.0
+
+    if state == 1.0 and altitude_rate <= 0.0:
+        return 2.0
+
+    return state
+
+
+if CONFIG.APOGEE:
+    ApogeeSequence = Sequence(
+        "Apogee Sequence",
+        Vehicle,
+        target=APOGEE_STATE,
+        function=DetectApogee,
+        inputs=[ALTITUDE_RATE, APOGEE_STATE],
+        event=True,
+    )
+
+
+    ApogeeLine = fplt.Trace(
+        x=[0.0, CONFIG.T_FINAL],
+        y=[1.5, 1.5],
+        name="Apogee",
+        role="redline",
+    )
+
+    ApogeeSensor = Sensor(
+        "Apogee Sensor", Vehicle,
+        reading=APOGEE_STATE,
+        conditions=ApogeeLine,
+    )
+
+    ApogeeSequence.abort(
+        condition=(ApogeeSensor, "Apogee"),
+        message="Apogee reached",
+    )

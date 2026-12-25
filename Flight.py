@@ -3,20 +3,17 @@ from fullflow import (
 )
 
 import CONFIGURATION as CONFIG
-from Generators.Generate import generate
-
-if __name__ == "__main__":
-    generate()
-
 from Vehicle import Vehicle
 
-from Environment import *
-from Aerodynamics import *
-from Dynamics import *
-from Controls import *
-from Fluids import *
-from Sequences import *
-from Layout import *
+import Environment
+import Aerodynamics
+import Commodities
+import Dynamics
+import Pressurization
+import Tanks
+import Engine
+import Controls
+import Sequences
 
 
 Solver = Transient(Vehicle)
@@ -24,12 +21,10 @@ Solver = Transient(Vehicle)
 
 def initialize():
 
-    Solver.initialize(
+    return Solver.initialize(
         verbose=CONFIG.VERBOSE,
         statistics=CONFIG.STATISTICS,
     )
-
-    return Vehicle.snapshot()
 
 
 def fly(filename=CONFIG.FILENAME):
@@ -37,10 +32,11 @@ def fly(filename=CONFIG.FILENAME):
     return Solver.solve(
         dt=CONFIG.DT,
         t_final=CONFIG.T_FINAL,
+        accuracy=CONFIG.ACCURACY,
         filename=filename,
         verbose=CONFIG.VERBOSE,
         statistics=CONFIG.STATISTICS,
-        history="tracked"
+        history="tracked",
     )
 
 

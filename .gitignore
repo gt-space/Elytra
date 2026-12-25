@@ -8,9 +8,8 @@
 *.json
 
 
-# ---- Maps and Resources Exceptions ---- #
-!**/[Mm]aps/**
-!**/[Rr]esources/**
+# ---- Map Exceptions ---- #
+!*_MAP.h5
 
 
 # ---- Python and Local Files ---- #

@@ -13,6 +13,7 @@ from fullflow import (
     State,
     StateArray,
 )
+from fulldof import Layout
 
 import CONFIGURATION as CONFIG
 
@@ -28,14 +29,21 @@ Vehicle = Network(f"{CONFIG.NAME}")
 
 
 
-# ---- Layout Map ---- #
-LAYOUT_MAP = fplt.open(CONFIG.LAYOUT_MAP)
+# ---- Layout ---- #
+VehicleLayout = Layout(
+    f"{CONFIG.NAME} Layout",
+    Vehicle,
+    CONFIG.LAYOUT_MAP,
+    CONFIG.BILL_OF_MATERIALS,
+)
 
-COPV_VOLUME = float(LAYOUT_MAP.read(f"containers/{CONFIG.COPV_GROUP}/total_volume"))
-OX_TANK_VOLUME = float(LAYOUT_MAP.read(f"containers/{CONFIG.OX_TANK_GROUP}/total_volume"))
-FUEL_TANK_VOLUME = float(LAYOUT_MAP.read(f"containers/{CONFIG.FUEL_TANK_GROUP}/total_volume"))
+COPV_CONTAINER = VehicleLayout["COPV/COPV Volume"]
+OX_TANK_CONTAINER = VehicleLayout["Oxidizer Tank/Oxidizer Tank Volume"]
+FUEL_TANK_CONTAINER = VehicleLayout["Fuel Tank/Fuel Tank Volume"]
 
-BODY_AXIS = LAYOUT_MAP.read("geometry/features/airframe/axis_body")     # unit vector toward the nose
+COPV_VOLUME = COPV_CONTAINER.volume
+OX_TANK_VOLUME = OX_TANK_CONTAINER.volume
+FUEL_TANK_VOLUME = FUEL_TANK_CONTAINER.volume
 
 
 
@@ -61,11 +69,14 @@ TERRAIN_MAP = fplt.open(CONFIG.TERRAIN_MAP)
 # ---- Earth Rotation [rad/s] ---- #
 EARTH_RATE_LAUNCH = StateArray.full((3,), 0.0)
 
-# ---- Launch Frame: Position [m] ---- #
+# ---- Launch Frame: Position of the Nose Tip [m] ---- #
 POSITION = StateArray([State(v) for v in CONFIG.POSITION])
 X, Y, Z = POSITION  # East, North, Up (relative to launch pad)
 
-POSITION_ECEF = StateArray.full((3,), 0.0)
+# ---- Launch Frame: Position of the Center of Gravity [m] ---- #
+CG_POSITION = StateArray([State() for _ in range(3)])
+
+POSITION_ECEF = StateArray([State() for _ in range(3)])
 POSITION_ECI = StateArray([State() for _ in range(3)])
 LATITUDE = State(CONFIG.LATITUDE)
 LONGITUDE = State(CONFIG.LONGITUDE)
@@ -75,7 +86,7 @@ TERRAIN_HEIGHT = State()
 HEIGHT_ABOVE_TERRAIN = State()
 
 # ---- Launch Frame: Velocity [m/s] ---- #
-VELOCITY = StateArray([State() for _ in range(3)])
+VELOCITY = StateArray.full((3,), 0.0)
 VX, VY, VZ = VELOCITY
 
 # ---- Body Frame: Velocity [m/s] ---- #
@@ -88,19 +99,15 @@ ACCELERATION = StateArray([State() for _ in range(3)])
 # ---- Body Frame: Acceleration [m/s^2] ---- #
 ACCELERATION_BODY = StateArray([State() for _ in range(3)])
 
-# ---- Body Orientation (initialized from rail geometry) ---- #
-QUATERNION = StateArray([State() for _ in range(4)])
+# ---- Body Orientation ---- #
+QUATERNION = StateArray([State(v) for v in CONFIG.QUATERNION])
 Q0, Q1, Q2, Q3 = QUATERNION
 
-# ---- Quaternion Derivative [1/s] ---- #
-QUATERNION_RATE = StateArray([State() for _ in range(4)])
-DQ0, DQ1, DQ2, DQ3 = QUATERNION_RATE
-
 # ---- Body-to-Launch Rotation ---- #
-ROTATION_BODY_TO_LAUNCH = State()
+ROTATION_BODY_TO_LAUNCH = StateArray([[State() for _ in range(3)] for _ in range(3)])
 
 # ---- Body Frame: Angular Velocity [rad/s] ---- #
-ANGULAR_VELOCITY = StateArray([State() for _ in range(3)])
+ANGULAR_VELOCITY = StateArray.full((3,), 0.0)
 WX, WY, WZ = ANGULAR_VELOCITY
 
 # ---- Body Frame: Angular Acceleration [rad/s^2] ---- #
@@ -109,25 +116,13 @@ ANGULAR_ACCELERATION = StateArray([State() for _ in range(3)])
 # ---- Ground Support ---- #
 GROUND_SUPPORT_ACTIVE = State(CONFIG.GROUND_SUPPORT_ACTIVE)
 
-# ---- Body Frame: Forces [N] ---- #
-FORCE_BODY = StateArray([State() for _ in range(3)])
-FX_BODY, FY_BODY, FZ_BODY = FORCE_BODY
-
-# ---- Body Moments [N*m] ---- #
-MOMENT_BODY = StateArray([State() for _ in range(3)])
-MX_BODY, MY_BODY, MZ_BODY = MOMENT_BODY
-
-# ---- Linear Momentum: Body Frame [kg*m/s] ---- #
-LINEAR_MOMENTUM_BODY = StateArray([State(v) for v in CONFIG.LINEAR_MOMENTUM_BODY])
-PX_BODY, PY_BODY, PZ_BODY = LINEAR_MOMENTUM_BODY
-
-# ---- Angular Momentum About Dry CG [kg*m^2/s] ---- #
-ANGULAR_MOMENTUM_DRY_BODY = StateArray([State(v) for v in CONFIG.ANGULAR_MOMENTUM_DRY_BODY])
-HX_BODY, HY_BODY, HZ_BODY = ANGULAR_MOMENTUM_DRY_BODY
-
-
-# ---- Nozzle Direction: Body Frame ---- #
+# ---- Nozzle: Body Frame ---- #
+NOZZLE_POSITION_BODY = StateArray([State(v) for v in CONFIG.NOZZLE_POSITION_BODY])
 NOZZLE_DIRECTION_BODY = StateArray([State(v) for v in CONFIG.NOZZLE_DIRECTION_BODY])
+
+# ---- Body Frame: Forces [N] ---- #
+WEIGHT_BODY = StateArray([State() for _ in range(3)])
+THRUST_BODY = StateArray([State() for _ in range(3)])
 
 
 # ============================================================================
@@ -168,7 +163,7 @@ TOTAL_ANGLE_OF_ATTACK = State()
 # ---- Aerodynamic Force at Each Airframe Station: Body Frame, shape (stations, 3) [N] ---- #
 AERODYNAMIC_LOAD_DISTRIBUTIONS_BODY = State()
 
-# ---- Aerodynamic Loads: Body Frame, Moment About Dry CG [N, N*m] ---- #
+# ---- Aerodynamic Loads: Body Frame, Moment About Nose Tip [N, N*m] ---- #
 AERODYNAMIC_FORCE_BODY = StateArray([State() for _ in range(3)])
 AERODYNAMIC_MOMENT_BODY = StateArray([State() for _ in range(3)])
 
@@ -183,25 +178,21 @@ STATIC_MARGIN = State()
 
 # ---- Vehicle Mass Properties ---- #
 WET_MASS = State()
-FIRST_MOMENT_BODY = StateArray([State() for _ in range(3)])
 
 # ---- Center of Gravity: Body Frame [m] ---- #
-CG_DRY_BODY = StateArray.full((3,), 0.0)
-
 CG_WET_BODY = StateArray([State() for _ in range(3)])
 CG_WET_X, CG_WET_Y, CG_WET_Z = CG_WET_BODY
 
-# ---- Inertia Tensors [kg*m^2] ---- #
-INERTIA_ABOUT_DRY_CG = State()
-INERTIA_ABOUT_WET_CG = State()
+# ---- Inertia Tensor [kg*m^2] ---- #
+INERTIA_ABOUT_WET_CG = StateArray([[State() for _ in range(3)] for _ in range(3)])
 
 # ---- Liquid Settling: Body Frame ---- #
 # TODO(saaketh, 2027-02-01, !low): Replace with a per-tank dynamic slosh model.
 LIQUID_SETTLING_DIRECTION_BODY = StateArray([State(v) for v in (-1.0, 0.0, 0.0)])
 
-# ---- Liquid Surface Offsets [m] ---- #
-OX_TANK_SURFACE_OFFSET = State() # TODO(saaketh): Revisit when editing settling direction/slosh.
-FUEL_TANK_SURFACE_OFFSET = State() # TODO(saaketh): Revisit when editing settling direction/slosh.
+# ---- Liquid Depths [m] ---- #
+OX_TANK_DEPTH = State()
+FUEL_TANK_DEPTH = State()
 
 
 # ---- Head Pressure [Pa] ---- #
@@ -358,7 +349,6 @@ Vehicle.track("Liquid Settling Direction Body", LIQUID_SETTLING_DIRECTION_BODY)
 # ---- Mass Properties Tracks ---- #
 Vehicle.track("Wet Mass [kg]", WET_MASS)
 Vehicle.track("Wet CG Body [m]", CG_WET_BODY)
-Vehicle.track("Inertia Tensor Dry CG [kg*m^2]", INERTIA_ABOUT_DRY_CG)
 Vehicle.track("Inertia Tensor Wet CG [kg*m^2]", INERTIA_ABOUT_WET_CG)
 
 # ---- Pressurization Tracks ---- #
