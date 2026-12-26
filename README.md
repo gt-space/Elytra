@@ -14,8 +14,8 @@ python3 Dispersion.py       # a Monte Carlo, saved to Dispersion.h5
 | `Vehicle.py` | The network, the shared States and the tracks |
 | `Environment.py` | Earth, gravity, atmosphere and terrain |
 | `Aerodynamics.py` | The force of the air at each station |
-| `Commodities.py` | Where the propellants and gases are, and the mass properties |
-| `Dynamics.py` | The body and the forces on it |
+| `Commodities.py` | Where the propellants and gases are in their tanks, and the mass properties |
+| `Dynamics.py` | The forces on the vehicle, and its motion |
 | `Pressurization.py`, `Tanks.py`, `Engine.py` | The fluid system |
 | `Controls.py`, `Sequences.py` | Bang-bang, switch valves, main valves and apogee |
 

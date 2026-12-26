@@ -58,8 +58,8 @@ EARTH_ROTATION          = True
 BODY_AXIS               = [1.0, 0.0, 0.0]
 
 
-# ---- Nose Tip at the Start ---- #
-POSITION                = [0.0, 0.0, 4.964625484821665]     # puts the dry center of gravity at the pad
+# ---- Dry Center of Gravity at the Start ---- #
+POSITION                = [0.0, 0.0, 0.0]
 QUATERNION              = [0.5**0.5, 0.0, -0.5**0.5, 0.0]   # straight up
 GROUND_SUPPORT_ACTIVE   = 1.0
 
@@ -146,7 +146,6 @@ ETA_CF                  = 0.95
 
 # ---- Startup ---- #
 MAIN_VALVE_OPEN_TIME    = 0.1
-RELEASE_TIME            = 0.11      # after the valves, so that the pad holds the vehicle while the flow starts
 OMV_STATE               = 0.0
 FMV_STATE               = 0.0
 

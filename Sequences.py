@@ -73,8 +73,8 @@ LowPropellantEvent = Sequence(
 
 
 # ---- Startup ---- #
-if not 0.0 < CONFIG.MAIN_VALVE_OPEN_TIME < CONFIG.RELEASE_TIME < CONFIG.T_FINAL:
-    raise ValueError("The main valves must open before the release, inside the transient interval")
+if not 0.0 < CONFIG.MAIN_VALVE_OPEN_TIME < CONFIG.T_FINAL:
+    raise ValueError("MAIN_VALVE_OPEN_TIME must be inside the transient interval")
 
 OpenMainValves = fplt.Trace(
     x=[0.0, CONFIG.T_FINAL],
@@ -103,7 +103,7 @@ MainValveSequence = Sequence("Main Valve Sequence", Vehicle)
 
 MainValveSequence.command(FMV_STATE, OpenMainValves, condition=CONFIG.MAIN_VALVE_OPEN_TIME)
 MainValveSequence.command(OMV_STATE, OpenMainValves, condition=CONFIG.MAIN_VALVE_OPEN_TIME)
-MainValveSequence.command(GROUND_SUPPORT_ACTIVE, ReleaseGroundSupport, condition=CONFIG.RELEASE_TIME)
+MainValveSequence.command(GROUND_SUPPORT_ACTIVE, ReleaseGroundSupport, condition=CONFIG.MAIN_VALVE_OPEN_TIME)
 
 # Register shutdown last so it overrides the startup commands.
 

@@ -69,11 +69,11 @@ TERRAIN_MAP = fplt.open(CONFIG.TERRAIN_MAP)
 # ---- Earth Rotation [rad/s] ---- #
 EARTH_RATE_LAUNCH = StateArray.full((3,), 0.0)
 
-# ---- Launch Frame: Position of the Nose Tip [m] ---- #
+# ---- Launch Frame: Position of the Dry Center of Gravity [m] ---- #
 POSITION = StateArray([State(v) for v in CONFIG.POSITION])
 X, Y, Z = POSITION  # East, North, Up (relative to launch pad)
 
-# ---- Launch Frame: Position of the Center of Gravity [m] ---- #
+# ---- Launch Frame: Position of the Wet Center of Gravity [m] ---- #
 CG_POSITION = StateArray([State() for _ in range(3)])
 
 POSITION_ECEF = StateArray([State() for _ in range(3)])
@@ -86,11 +86,11 @@ TERRAIN_HEIGHT = State()
 HEIGHT_ABOVE_TERRAIN = State()
 
 # ---- Launch Frame: Velocity [m/s] ---- #
-VELOCITY = StateArray.full((3,), 0.0)
+VELOCITY = StateArray([State() for _ in range(3)])
 VX, VY, VZ = VELOCITY
 
 # ---- Body Frame: Velocity [m/s] ---- #
-VELOCITY_BODY = StateArray([State() for _ in range(3)])
+VELOCITY_BODY = StateArray.full((3,), 0.0)
 VX_BODY, VY_BODY, VZ_BODY = VELOCITY_BODY
 
 # ---- Launch Frame: Acceleration [m/s^2] ---- #
@@ -104,14 +104,18 @@ QUATERNION = StateArray([State(v) for v in CONFIG.QUATERNION])
 Q0, Q1, Q2, Q3 = QUATERNION
 
 # ---- Body-to-Launch Rotation ---- #
-ROTATION_BODY_TO_LAUNCH = StateArray([[State() for _ in range(3)] for _ in range(3)])
+ROTATION_BODY_TO_LAUNCH = StateArray([[State(float(i == j)) for j in range(3)] for i in range(3)])
 
 # ---- Body Frame: Angular Velocity [rad/s] ---- #
-ANGULAR_VELOCITY = StateArray.full((3,), 0.0)
+ANGULAR_VELOCITY = StateArray([State() for _ in range(3)])
 WX, WY, WZ = ANGULAR_VELOCITY
 
 # ---- Body Frame: Angular Acceleration [rad/s^2] ---- #
 ANGULAR_ACCELERATION = StateArray([State() for _ in range(3)])
+
+# ---- Body Frame: Momentum, About the Dry Center of Gravity [kg*m/s, kg*m^2/s] ---- #
+LINEAR_MOMENTUM_BODY = StateArray.full((3,), 0.0)
+ANGULAR_MOMENTUM_BODY = StateArray.full((3,), 0.0)
 
 # ---- Ground Support ---- #
 GROUND_SUPPORT_ACTIVE = State(CONFIG.GROUND_SUPPORT_ACTIVE)
@@ -123,6 +127,10 @@ NOZZLE_DIRECTION_BODY = StateArray([State(v) for v in CONFIG.NOZZLE_DIRECTION_BO
 # ---- Body Frame: Forces [N] ---- #
 WEIGHT_BODY = StateArray([State() for _ in range(3)])
 THRUST_BODY = StateArray([State() for _ in range(3)])
+
+# ---- Body Frame: Total Force and Moment About the Dry Center of Gravity [N, N*m] ---- #
+FORCE_BODY = StateArray([State() for _ in range(3)])
+MOMENT_BODY = StateArray([State() for _ in range(3)])
 
 
 # ============================================================================
@@ -163,7 +171,7 @@ TOTAL_ANGLE_OF_ATTACK = State()
 # ---- Aerodynamic Force at Each Airframe Station: Body Frame, shape (stations, 3) [N] ---- #
 AERODYNAMIC_LOAD_DISTRIBUTIONS_BODY = State()
 
-# ---- Aerodynamic Loads: Body Frame, Moment About Nose Tip [N, N*m] ---- #
+# ---- Aerodynamic Loads: Body Frame, Moment About the Dry Center of Gravity [N, N*m] ---- #
 AERODYNAMIC_FORCE_BODY = StateArray([State() for _ in range(3)])
 AERODYNAMIC_MOMENT_BODY = StateArray([State() for _ in range(3)])
 
@@ -180,11 +188,19 @@ STATIC_MARGIN = State()
 WET_MASS = State()
 
 # ---- Center of Gravity: Body Frame [m] ---- #
+CG_DRY_BODY = StateArray([State(v) for v in VehicleLayout.center_of_gravity.value])
 CG_WET_BODY = StateArray([State() for _ in range(3)])
 CG_WET_X, CG_WET_Y, CG_WET_Z = CG_WET_BODY
 
 # ---- Inertia Tensor [kg*m^2] ---- #
 INERTIA_ABOUT_WET_CG = StateArray([[State() for _ in range(3)] for _ in range(3)])
+INERTIA_ABOUT_DRY_CG = StateArray([[State() for _ in range(3)] for _ in range(3)])
+
+# ---- First Moment About the Dry Center of Gravity: Body Frame [kg*m] ---- #
+FIRST_MOMENT_BODY = StateArray([State() for _ in range(3)])
+
+# ---- Angular Momentum of What Moves Inside, About the Dry Center of Gravity: Body Frame [kg*m^2/s] ---- #
+INTERNAL_ANGULAR_MOMENTUM_BODY = StateArray([State() for _ in range(3)])
 
 # ---- Liquid Settling: Body Frame ---- #
 # TODO(saaketh, 2027-02-01, !low): Replace with a per-tank dynamic slosh model.

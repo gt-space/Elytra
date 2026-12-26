@@ -16,6 +16,7 @@ from Vehicle import (
     Vehicle,
     AERODYNAMICS_MAP,
     ANGULAR_VELOCITY,
+    CG_DRY_BODY,
     CG_WET_BODY,
     COMBUSTION_STATE,
     AIR_RELATIVE_VELOCITY_BODY,
@@ -46,6 +47,9 @@ BODY_AXIS = np.array(CONFIG.BODY_AXIS)
 # Position of each station, which are measured back from the nose tip, shape (stations, 3) [m]
 STATIONS_BODY = State(-np.outer(AERODYNAMICS_MAP.read("airframe/axes/station"), BODY_AXIS))
 
+# The same from the dry center of gravity, which is what the velocity and the moment are for
+STATION_ARMS = State(STATIONS_BODY.value - CG_DRY_BODY.value)
+
 
 # ---- Freestream Conditions ---- #
 AIRSPEED <<= AIR_RELATIVE_VELOCITY_BODY.norm()
@@ -71,7 +75,7 @@ VehicleFreestream = Freestream(
 AirframeAirflow = StationAirflow(
     "Airframe Airflow",
     Vehicle,
-    station_position=STATIONS_BODY,
+    station_position=STATION_ARMS,
     body_axis=BODY_AXIS,
     velocity_body=AIR_RELATIVE_VELOCITY_BODY,
     angular_velocity=ANGULAR_VELOCITY,
@@ -136,9 +140,9 @@ AirframeAxialForce = AxialForce(
 AERODYNAMIC_LOAD_DISTRIBUTIONS_BODY <<= AirframeNormalForce.force + AirframeAxialForce.force
 
 
-# ---- Total Force and Moment About Nose Tip ---- #
+# ---- Total Force and Moment About the Dry Center of Gravity ---- #
 AERODYNAMIC_FORCE_BODY <<= AERODYNAMIC_LOAD_DISTRIBUTIONS_BODY.sum(axis=0)
-AERODYNAMIC_MOMENT_BODY <<= STATIONS_BODY.cross(AERODYNAMIC_LOAD_DISTRIBUTIONS_BODY).sum(axis=0)
+AERODYNAMIC_MOMENT_BODY <<= STATION_ARMS.cross(AERODYNAMIC_LOAD_DISTRIBUTIONS_BODY).sum(axis=0)
 
 
 # ---- Static Stability (small angle of attack) ---- #
