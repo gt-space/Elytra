@@ -1,13 +1,13 @@
 # python3 -m pip install -r requirements.txt
 #
-# This needs FullFlow 6.0.0 and FullDOF, which are not on PyPI yet. Install your own copies of both
+# This needs FullFlow 6.0.0 and SpaceShot, which are not on PyPI yet. Install your own copies of both
 # first, from the folders that they are in:
 #
-#     python3 -m pip install -e ../FullFlow
-#     python3 -m pip install -e ../FullDOF
+#     python3 -m pip install -e path/to/FullFlow
+#     python3 -m pip install -e path/to/SpaceShot
 
 fullflow>=6.0.0
-fulldof>=0.0.1
+spaceshot>=0.0.1
 fullplot>=2.0.1
 numpy
 scipy

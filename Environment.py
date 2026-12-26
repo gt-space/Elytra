@@ -5,7 +5,7 @@ from fullflow import (
     State,
     StateArray,
 )
-from fulldof import (
+from spaceshot import (
     Earth,
     Gravity,
     Location,

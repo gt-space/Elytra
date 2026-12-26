@@ -1,4 +1,4 @@
-from fulldof import MonteCarlo
+from spaceshot import MonteCarlo
 
 import CONFIGURATION as CONFIG
 from Flight import Solver

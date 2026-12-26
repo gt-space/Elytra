@@ -3,7 +3,7 @@ from fullflow import (
     Map,
     State,
 )
-from fulldof import (
+from spaceshot import (
     AxialForce,
     Freestream,
     MachTable,

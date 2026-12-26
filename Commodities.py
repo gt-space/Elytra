@@ -2,7 +2,7 @@ import numpy as np
 from fullflow import (
     State,
 )
-from fulldof import (
+from spaceshot import (
     Commodity,
     Inertia,
     SettledLiquid,

@@ -1,4 +1,4 @@
-from fulldof import (
+from spaceshot import (
     Body,
     Coriolis,
     Force,

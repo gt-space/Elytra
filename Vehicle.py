@@ -13,7 +13,7 @@ from fullflow import (
     State,
     StateArray,
 )
-from fulldof import Layout
+from spaceshot import Layout
 
 import CONFIGURATION as CONFIG
 

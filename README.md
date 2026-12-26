@@ -1,6 +1,6 @@
 # Elytra
 
-A flight of Elytra with [FullDOF](https://github.com/gt-space/FullDOF) and [FullFlow](https://github.com/saakethramoju/FullFlow).
+A flight of Elytra with [SpaceShot](https://github.com/gt-space/FullDOF) and [FullFlow](https://github.com/saakethramoju/FullFlow).
 
 ```sh
 python3 -m pip install -r requirements.txt
