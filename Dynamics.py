@@ -1,7 +1,12 @@
-from spaceshot import Body, Coriolis
+from spaceshot import (
+    Coriolis,
+    Kinematics,
+    Kinetics,
+    Orientation,
+    Velocity,
+)
 
 import CONFIGURATION as CONFIG
-from Commodities import VehicleInertia
 from Vehicle import (
     Vehicle,
     POSITION,
@@ -23,6 +28,9 @@ from Vehicle import (
     CG_WET_BODY,
     FIRST_MOMENT_BODY,
     INERTIA_ABOUT_DRY_CG,
+    INTERNAL_ANGULAR_MOMENTUM_BODY,
+    FORCE_BODY,
+    MOMENT_BODY,
     GRAVITY,
     WEIGHT_BODY,
     THRUST,
@@ -35,6 +43,27 @@ from Vehicle import (
     AERODYNAMIC_FORCE_BODY,
     AERODYNAMIC_MOMENT_BODY,
 )
+
+# Positions on the body are from the nose tip. The dynamics are about the dry center of gravity.
+NOZZLE_ARM = NOZZLE_POSITION_BODY - CG_DRY_BODY
+CG_ARM = CG_WET_BODY - CG_DRY_BODY
+
+
+# ---- Where Mass Leaves ---- #
+PORTS = [
+    (NOZZLE_MASS_FLOW, NOZZLE_ARM),   # TODO(saaketh, +3m, !low): Eventually add relief valves / RCS.
+]
+
+
+# ---- Orientation ---- #
+VehicleOrientation = Orientation(
+    f"{CONFIG.NAME} Orientation",
+    Vehicle,
+    quaternion=QUATERNION,
+    rotation=ROTATION_BODY_TO_LAUNCH,
+)
+
+CG_POSITION <<= POSITION + ROTATION_BODY_TO_LAUNCH @ CG_ARM
 
 
 # ---- Gravity ---- #
@@ -60,47 +89,58 @@ VehicleCoriolis = Coriolis(
 
 
 # ---- Forces and Moments ---- #
-# Positions are from the nose tip. The moments of the air and Coriolis are about the dry center of gravity.
-FORCES = [
-    (THRUST_BODY, NOZZLE_POSITION_BODY),
-    (WEIGHT_BODY, CG_WET_BODY),
-    (AERODYNAMIC_FORCE_BODY, CG_DRY_BODY),
-    (VehicleCoriolis.force, CG_DRY_BODY),
-]
-
-MOMENTS = [
-    AERODYNAMIC_MOMENT_BODY,
-    VehicleCoriolis.moment,
-]
-
-
-# ---- Where Mass Leaves ---- #
-PORTS = [
-    (NOZZLE_MASS_FLOW, NOZZLE_POSITION_BODY),   # TODO(saaketh, +3m, !low): Eventually add relief valves / RCS.
-]
-
-
-# ---- Motion ---- #
-# The pad holds the vehicle still until it lets go
-VehicleBody = Body(
-    f"{CONFIG.NAME} Body",
-    Vehicle,
-    inertia=VehicleInertia,
-    forces=FORCES,
-    moments=MOMENTS,
-    ports=PORTS,
-    free=1.0 - GROUND_SUPPORT_ACTIVE,
-    position=POSITION,
-    quaternion=QUATERNION,
-    velocity=VELOCITY_BODY,
-    angular_velocity=ANGULAR_VELOCITY,
-    rotation=ROTATION_BODY_TO_LAUNCH,
-    linear_momentum=LINEAR_MOMENTUM_BODY,
-    angular_momentum=ANGULAR_MOMENTUM_BODY,
+APPLIED_FORCE_BODY = THRUST_BODY + WEIGHT_BODY + AERODYNAMIC_FORCE_BODY + VehicleCoriolis.force
+APPLIED_MOMENT_BODY = (
+    NOZZLE_ARM.cross(THRUST_BODY)
+    + CG_ARM.cross(WEIGHT_BODY)
+    + AERODYNAMIC_MOMENT_BODY
+    + VehicleCoriolis.moment
 )
 
-CG_POSITION <<= POSITION + ROTATION_BODY_TO_LAUNCH @ (CG_WET_BODY - CG_DRY_BODY)
+# The pad holds the vehicle still until it lets go
+FORCE_BODY <<= (1.0 - GROUND_SUPPORT_ACTIVE) * APPLIED_FORCE_BODY
+MOMENT_BODY <<= (1.0 - GROUND_SUPPORT_ACTIVE) * APPLIED_MOMENT_BODY
+
+
+# ---- Momentum ---- #
+VehicleVelocity = Velocity(
+    f"{CONFIG.NAME} Velocity",
+    Vehicle,
+    mass=WET_MASS,
+    first_moment=FIRST_MOMENT_BODY,
+    inertia=INERTIA_ABOUT_DRY_CG,
+    linear_momentum=LINEAR_MOMENTUM_BODY,
+    angular_momentum=ANGULAR_MOMENTUM_BODY,
+    ports=PORTS,
+    internal_angular_momentum=INTERNAL_ANGULAR_MOMENTUM_BODY,
+    velocity=VELOCITY_BODY,
+    angular_velocity=ANGULAR_VELOCITY,
+)
+
+VehicleKinetics = Kinetics(
+    f"{CONFIG.NAME} Kinetics",
+    Vehicle,
+    linear_momentum=LINEAR_MOMENTUM_BODY,
+    angular_momentum=ANGULAR_MOMENTUM_BODY,
+    force=FORCE_BODY,
+    moment=MOMENT_BODY,
+    velocity=VELOCITY_BODY,
+    angular_velocity=ANGULAR_VELOCITY,
+    ports=PORTS,
+)
+
+
+# ---- Position and Attitude ---- #
 VELOCITY <<= ROTATION_BODY_TO_LAUNCH @ VELOCITY_BODY
+
+VehicleKinematics = Kinematics(
+    f"{CONFIG.NAME} Kinematics",
+    Vehicle,
+    position=POSITION,
+    quaternion=QUATERNION,
+    velocity_launch=VELOCITY,
+    angular_velocity=ANGULAR_VELOCITY,
+)
 
 
 # ---- Acceleration ---- #

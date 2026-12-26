@@ -5,7 +5,7 @@ from fullflow import (
     State,
     StateArray,
 )
-from spaceshot import Commodity, Inertia
+from spaceshot import Inertia
 
 import CONFIGURATION as CONFIG
 from Vehicle import (
@@ -21,6 +21,8 @@ from Vehicle import (
     FUEL_TANK_LIQUID_DENSITY,
     OX_TANK_LIQUID_VOLUME,
     FUEL_TANK_LIQUID_VOLUME,
+    OX_ULLAGE_VOLUME,
+    FUEL_ULLAGE_VOLUME,
     LIQUID_SETTLING_DIRECTION_BODY,
     OX_TANK_DEPTH,
     FUEL_TANK_DEPTH,
@@ -30,6 +32,7 @@ from Vehicle import (
     INERTIA_ABOUT_WET_CG,
     FIRST_MOMENT_BODY,
     INERTIA_ABOUT_DRY_CG,
+    INTERNAL_ANGULAR_MOMENTUM_BODY,
 )
 
 
@@ -40,8 +43,8 @@ class FluidDistribution(Component):
     The slices of the tank are added up once, from the end that the liquid settles at. During a run,
     this only looks up how far the liquid reaches. The direction it settles in is read once.
 
-    The liquid fills its part of the tank evenly, and the gas fills the rest. The depth is from the
-    surface to the lowest point of the tank."""
+    The first moments and inertias are for a density of one, and about the body origin. The depth is
+    from the surface to the lowest point of the tank."""
 
     def __init__(
         self,
@@ -50,10 +53,10 @@ class FluidDistribution(Component):
         container: Component,
         liquid_volume: State,
         settling_direction: StateArray[3],
-        liquid_center_of_gravity: StateArray[3] = None,
-        liquid_inertia_per_mass: StateArray[3, 3] = None,
-        ullage_center_of_gravity: StateArray[3] = None,
-        ullage_inertia_per_mass: StateArray[3, 3] = None,
+        liquid_first_moment: State = None,
+        liquid_inertia: State = None,
+        ullage_first_moment: State = None,
+        ullage_inertia: State = None,
         depth: State = None,
     ):
         self.setup()
@@ -82,12 +85,10 @@ class FluidDistribution(Component):
         first_moment = self.first_moments[i - 1] + fraction * (self.first_moments[i] - self.first_moments[i - 1])
         inertia = self.inertias[i - 1] + fraction * (self.inertias[i] - self.inertias[i - 1])
 
-        self.liquid_center_of_gravity.value, self.liquid_inertia_per_mass.value = spread_evenly(
-            volume, first_moment, inertia
-        )
-        self.ullage_center_of_gravity.value, self.ullage_inertia_per_mass.value = spread_evenly(
-            self.volumes[-1] - volume, self.first_moments[-1] - first_moment, self.inertias[-1] - inertia
-        )
+        self.liquid_first_moment.value = first_moment
+        self.liquid_inertia.value = inertia
+        self.ullage_first_moment.value = self.first_moments[-1] - first_moment
+        self.ullage_inertia.value = self.inertias[-1] - inertia
         self.depth.value = self.depths[i - 1] + fraction * (self.depths[i] - self.depths[i - 1])
 
 
@@ -115,18 +116,33 @@ def add_up_slices(position, volume, inertia_per_mass, direction):
     return total(volume), total(first_moment), total(inertia), surface - surface[0]
 
 
-def spread_evenly(volume, first_moment, inertia):
-    """Center of gravity and inertia of each kilogram of a fluid, from the volume that it fills.
+# ---- What the Dynamics Need to Know About It ---- #
+class Fluid(Component):
+    """Mass, center of gravity and inertia of a liquid or a gas, spread evenly over the volume it has."""
 
-    The first moment and inertia of the volume are about the body origin. The inertia of the fluid is
-    about its own center of gravity."""
+    def __init__(
+        self,
+        name: str,
+        network: Network,
+        fluid_mass: State,
+        volume: State,
+        first_moment: State,
+        inertia_about_origin: State,
+        mass: State = None,
+        center_of_gravity: StateArray[3] = None,
+        inertia: StateArray[3, 3] = None,
+    ):
+        self.setup()
 
-    if volume <= 0.0:
-        return np.zeros(3), np.zeros((3, 3))
+    def evaluate_states(self):
 
-    c = first_moment / volume
+        m = self.fluid_mass.value
+        V = self.volume.value
+        c = self.first_moment.value / V
 
-    return c, inertia / volume - (c @ c * np.eye(3) - np.outer(c, c))
+        self.mass.value = m
+        self.center_of_gravity.value = c
+        self.inertia.value = m * (self.inertia_about_origin.value / V - (c @ c * np.eye(3) - np.outer(c, c)))
 
 
 # ---- Oxidizer Tank ---- #
@@ -141,20 +157,22 @@ OxDistribution = FluidDistribution(
     depth=OX_TANK_DEPTH,
 )
 
-OxPropellant = Commodity(
+OxPropellant = Fluid(
     "Ox Propellant",
     Vehicle,
-    mass=OX_TANK_LIQUID_DENSITY * OX_TANK_LIQUID_VOLUME,
-    center_of_gravity=OxDistribution.liquid_center_of_gravity,
-    inertia_per_mass=OxDistribution.liquid_inertia_per_mass,
+    fluid_mass=OX_TANK_LIQUID_DENSITY * OX_TANK_LIQUID_VOLUME,
+    volume=OX_TANK_LIQUID_VOLUME,
+    first_moment=OxDistribution.liquid_first_moment,
+    inertia_about_origin=OxDistribution.liquid_inertia,
 )
 
-OxPressurant = Commodity(
+OxPressurant = Fluid(
     "Ox Pressurant",
     Vehicle,
-    mass=OX_TANK_ULLAGE_MASS,
-    center_of_gravity=OxDistribution.ullage_center_of_gravity,
-    inertia_per_mass=OxDistribution.ullage_inertia_per_mass,
+    fluid_mass=OX_TANK_ULLAGE_MASS,
+    volume=OX_ULLAGE_VOLUME,
+    first_moment=OxDistribution.ullage_first_moment,
+    inertia_about_origin=OxDistribution.ullage_inertia,
 )
 
 
@@ -168,20 +186,22 @@ FuelDistribution = FluidDistribution(
     depth=FUEL_TANK_DEPTH,
 )
 
-FuelPropellant = Commodity(
+FuelPropellant = Fluid(
     "Fuel Propellant",
     Vehicle,
-    mass=FUEL_TANK_LIQUID_DENSITY * FUEL_TANK_LIQUID_VOLUME,
-    center_of_gravity=FuelDistribution.liquid_center_of_gravity,
-    inertia_per_mass=FuelDistribution.liquid_inertia_per_mass,
+    fluid_mass=FUEL_TANK_LIQUID_DENSITY * FUEL_TANK_LIQUID_VOLUME,
+    volume=FUEL_TANK_LIQUID_VOLUME,
+    first_moment=FuelDistribution.liquid_first_moment,
+    inertia_about_origin=FuelDistribution.liquid_inertia,
 )
 
-FuelPressurant = Commodity(
+FuelPressurant = Fluid(
     "Fuel Pressurant",
     Vehicle,
-    mass=FUEL_TANK_ULLAGE_MASS,
-    center_of_gravity=FuelDistribution.ullage_center_of_gravity,
-    inertia_per_mass=FuelDistribution.ullage_inertia_per_mass,
+    fluid_mass=FUEL_TANK_ULLAGE_MASS,
+    volume=FUEL_ULLAGE_VOLUME,
+    first_moment=FuelDistribution.ullage_first_moment,
+    inertia_about_origin=FuelDistribution.ullage_inertia,
 )
 
 
@@ -195,12 +215,13 @@ COPVDistribution = FluidDistribution(
     settling_direction=LIQUID_SETTLING_DIRECTION_BODY,
 )
 
-COPVPressurant = Commodity(
+COPVPressurant = Fluid(
     "COPV Pressurant",
     Vehicle,
-    mass=COPV_GAS_MASS,
-    center_of_gravity=COPVDistribution.ullage_center_of_gravity,
-    inertia_per_mass=COPVDistribution.ullage_inertia_per_mass,
+    fluid_mass=COPV_GAS_MASS,
+    volume=COPV_CONTAINER.volume,
+    first_moment=COPVDistribution.ullage_first_moment,
+    inertia_about_origin=COPVDistribution.ullage_inertia,
 )
 
 
@@ -222,4 +243,5 @@ VehicleInertia = Inertia(
     inertia=INERTIA_ABOUT_WET_CG,
     first_moment=FIRST_MOMENT_BODY,
     inertia_about_reference=INERTIA_ABOUT_DRY_CG,
+    internal_angular_momentum=INTERNAL_ANGULAR_MOMENTUM_BODY,
 )

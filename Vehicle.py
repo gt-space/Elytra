@@ -107,15 +107,15 @@ Q0, Q1, Q2, Q3 = QUATERNION
 ROTATION_BODY_TO_LAUNCH = StateArray([[State(float(i == j)) for j in range(3)] for i in range(3)])
 
 # ---- Body Frame: Angular Velocity [rad/s] ---- #
-ANGULAR_VELOCITY = StateArray.full((3,), 0.0)
+ANGULAR_VELOCITY = StateArray([State() for _ in range(3)])
 WX, WY, WZ = ANGULAR_VELOCITY
 
 # ---- Body Frame: Angular Acceleration [rad/s^2] ---- #
 ANGULAR_ACCELERATION = StateArray([State() for _ in range(3)])
 
 # ---- Body Frame: Momentum, About the Dry Center of Gravity [kg*m/s, kg*m^2/s] ---- #
-LINEAR_MOMENTUM_BODY = StateArray([State() for _ in range(3)])
-ANGULAR_MOMENTUM_BODY = StateArray([State() for _ in range(3)])
+LINEAR_MOMENTUM_BODY = StateArray.full((3,), 0.0)
+ANGULAR_MOMENTUM_BODY = StateArray.full((3,), 0.0)
 
 # ---- Ground Support ---- #
 GROUND_SUPPORT_ACTIVE = State(CONFIG.GROUND_SUPPORT_ACTIVE)
@@ -127,6 +127,10 @@ NOZZLE_DIRECTION_BODY = StateArray([State(v) for v in CONFIG.NOZZLE_DIRECTION_BO
 # ---- Body Frame: Forces [N] ---- #
 WEIGHT_BODY = StateArray([State() for _ in range(3)])
 THRUST_BODY = StateArray([State() for _ in range(3)])
+
+# ---- Body Frame: Total Force and Moment About the Dry Center of Gravity [N, N*m] ---- #
+FORCE_BODY = StateArray([State() for _ in range(3)])
+MOMENT_BODY = StateArray([State() for _ in range(3)])
 
 
 # ============================================================================
@@ -194,6 +198,9 @@ INERTIA_ABOUT_DRY_CG = StateArray([[State() for _ in range(3)] for _ in range(3)
 
 # ---- First Moment About the Dry Center of Gravity: Body Frame [kg*m] ---- #
 FIRST_MOMENT_BODY = StateArray([State() for _ in range(3)])
+
+# ---- Angular Momentum of What Moves Inside, About the Dry Center of Gravity: Body Frame [kg*m^2/s] ---- #
+INTERNAL_ANGULAR_MOMENTUM_BODY = StateArray([State() for _ in range(3)])
 
 # ---- Liquid Settling: Body Frame ---- #
 # TODO(saaketh, 2027-02-01, !low): Replace with a per-tank dynamic slosh model.
