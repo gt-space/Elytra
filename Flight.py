@@ -4,11 +4,6 @@ from fullflow import (
 
 import CONFIGURATION as CONFIG
 
-if __name__ == "__main__" and CONFIG.READ_STEP_FILE:
-    from spaceshot import LayoutGenerator
-
-    LayoutGenerator(CONFIG.STEP_FILE, CONFIG.LAYOUT_MAP, containers=CONFIG.CONTAINERS)
-
 from Vehicle import Vehicle
 
 import Environment
