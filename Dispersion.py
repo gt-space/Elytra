@@ -17,15 +17,6 @@ PERTURBATIONS = {
 }
 
 
-# ---- What to Keep, From Vehicle.track() ---- #
-# Choose initial, final, min, max, time_min, time_max or trace.
-OUTPUTS = {
-    "Altitude [km]":       "max",
-    "Static Margin [cal]": "trace",
-    "Downrange [km]":      "max",
-}
-
-
 def fly():
 
     Solver.initialize(verbose=False, statistics=False)
@@ -37,7 +28,11 @@ def fly():
         verbose=False,
         statistics=False,
         history="minimal",
-        store={"outputs": OUTPUTS},
+        store={
+            "Altitude [km]": "max",
+            "Downrange [km]": "max",
+            "Static Margin [cal]": "trace",
+        },
     )
 
 

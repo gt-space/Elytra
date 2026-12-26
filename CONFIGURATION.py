@@ -24,6 +24,10 @@ APOGEE                  = True      # stop there
 # Files
 # ============================================================================
 
+STEP_FILE               = "Resources/ELYTRA.step"
+READ_STEP_FILE          = False     # makes LAYOUT_MAP again from it. This needs build123d.
+CONTAINERS              = ["COPV Volume", "Oxidizer Tank Volume", "Fuel Tank Volume"]     # empty space in the CAD, and not parts
+
 LAYOUT_MAP              = "Resources/LAYOUT_MAP.h5"
 BILL_OF_MATERIALS       = "Resources/BILL_OF_MATERIALS.csv"
 AERODYNAMICS_MAP        = "Resources/AERODYNAMICS_MAP.h5"
