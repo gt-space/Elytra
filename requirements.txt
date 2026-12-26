@@ -12,5 +12,5 @@ fullplot>=2.0.1
 numpy
 scipy
 
-# Only to read the STEP file, with READ_STEP_FILE = True
+# Only to read the STEP file
 # build123d>=0.15
