@@ -5,7 +5,7 @@ from fullflow import (
     State,
     StateArray,
 )
-from spaceshot import Commodity, Inertia
+from spaceshot import Inertia
 
 import CONFIGURATION as CONFIG
 from Vehicle import (
@@ -130,8 +130,6 @@ def spread_evenly(volume, first_moment, inertia):
 
 
 # ---- Oxidizer Tank ---- #
-# Liquid mass is density times volume here. Reading it from the tank Volumes would link it to their
-# flow rates, which depend on acceleration, and make a loop that has to be repeated until it settles.
 OxDistribution = FluidDistribution(
     "Ox Fluid Distribution",
     Vehicle,
@@ -139,22 +137,6 @@ OxDistribution = FluidDistribution(
     liquid_volume=OX_TANK_LIQUID_VOLUME,
     settling_direction=LIQUID_SETTLING_DIRECTION_BODY,
     depth=OX_TANK_DEPTH,
-)
-
-OxPropellant = Commodity(
-    "Ox Propellant",
-    Vehicle,
-    mass=OX_TANK_LIQUID_DENSITY * OX_TANK_LIQUID_VOLUME,
-    center_of_gravity=OxDistribution.liquid_center_of_gravity,
-    inertia_per_mass=OxDistribution.liquid_inertia_per_mass,
-)
-
-OxPressurant = Commodity(
-    "Ox Pressurant",
-    Vehicle,
-    mass=OX_TANK_ULLAGE_MASS,
-    center_of_gravity=OxDistribution.ullage_center_of_gravity,
-    inertia_per_mass=OxDistribution.ullage_inertia_per_mass,
 )
 
 
@@ -168,22 +150,6 @@ FuelDistribution = FluidDistribution(
     depth=FUEL_TANK_DEPTH,
 )
 
-FuelPropellant = Commodity(
-    "Fuel Propellant",
-    Vehicle,
-    mass=FUEL_TANK_LIQUID_DENSITY * FUEL_TANK_LIQUID_VOLUME,
-    center_of_gravity=FuelDistribution.liquid_center_of_gravity,
-    inertia_per_mass=FuelDistribution.liquid_inertia_per_mass,
-)
-
-FuelPressurant = Commodity(
-    "Fuel Pressurant",
-    Vehicle,
-    mass=FUEL_TANK_ULLAGE_MASS,
-    center_of_gravity=FuelDistribution.ullage_center_of_gravity,
-    inertia_per_mass=FuelDistribution.ullage_inertia_per_mass,
-)
-
 
 # ---- COPV ---- #
 # It only has gas, so it is all ullage
@@ -195,27 +161,46 @@ COPVDistribution = FluidDistribution(
     settling_direction=LIQUID_SETTLING_DIRECTION_BODY,
 )
 
-COPVPressurant = Commodity(
-    "COPV Pressurant",
-    Vehicle,
-    mass=COPV_GAS_MASS,
-    center_of_gravity=COPVDistribution.ullage_center_of_gravity,
-    inertia_per_mass=COPVDistribution.ullage_inertia_per_mass,
-)
+
+# ---- Everything That Has Mass ---- #
+# Mass, center of gravity, and inertia of each kilogram. Liquid mass is density times volume here.
+# Reading it from the tank Volumes would link it to their flow rates, which depend on acceleration,
+# and make a loop that has to be repeated until it settles.
+MASSES = [
+    VehicleLayout,
+    (
+        COPV_GAS_MASS,
+        COPVDistribution.ullage_center_of_gravity,
+        COPVDistribution.ullage_inertia_per_mass,
+    ),
+    (
+        OX_TANK_LIQUID_DENSITY * OX_TANK_LIQUID_VOLUME,
+        OxDistribution.liquid_center_of_gravity,
+        OxDistribution.liquid_inertia_per_mass,
+    ),
+    (
+        OX_TANK_ULLAGE_MASS,
+        OxDistribution.ullage_center_of_gravity,
+        OxDistribution.ullage_inertia_per_mass,
+    ),
+    (
+        FUEL_TANK_LIQUID_DENSITY * FUEL_TANK_LIQUID_VOLUME,
+        FuelDistribution.liquid_center_of_gravity,
+        FuelDistribution.liquid_inertia_per_mass,
+    ),
+    (
+        FUEL_TANK_ULLAGE_MASS,
+        FuelDistribution.ullage_center_of_gravity,
+        FuelDistribution.ullage_inertia_per_mass,
+    ),
+]
 
 
 # ---- Vehicle Mass Properties ---- #
 VehicleInertia = Inertia(
     f"{CONFIG.NAME} Inertia",
     Vehicle,
-    masses=[
-        VehicleLayout,
-        COPVPressurant,
-        OxPropellant,
-        OxPressurant,
-        FuelPropellant,
-        FuelPressurant,
-    ],
+    masses=MASSES,
     reference_point=CG_DRY_BODY,
     mass=WET_MASS,
     center_of_gravity=CG_WET_BODY,
