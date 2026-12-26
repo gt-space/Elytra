@@ -11,7 +11,7 @@ from scipy.constants import (
 # ============================================================================
 
 NAME                    = "Elytra"
-DT                      = 0.1
+DT                      = 0.02
 T_FINAL                 = 200
 ACCURACY                = None      # such as 1e-5, which is slower and closer
 FILENAME                = "Flight"
