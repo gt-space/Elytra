@@ -45,11 +45,8 @@ from Vehicle import (
     OX_SYSTEM_MASS_FLOW,
     FUEL_SYSTEM_MASS_FLOW,
     AMBIENT_PRESSURE,
-    GROUND_SUPPORT_ACTIVE,
-    THRUST_BODY,
-    AERODYNAMIC_FORCE_BODY,
-    WEIGHT_BODY,
-    WET_MASS,
+    ACCELERATION,
+    GRAVITY,
 )
 from Pressurization import (
     OX_PRESSURANT_FLOW,
@@ -194,18 +191,13 @@ FuelTankLiquid = Volume(
     mass_flow_out=FUEL_SYSTEM_MASS_FLOW,
 )
 
-# What the liquid feels, which is everything but gravity, or the pad holding the vehicle up.
-# It comes from the forces and not from the acceleration, which would be a loop: head pressure sets
-# the flow, the flow sets the thrust, and the thrust sets the acceleration.
-FELT_ACCELERATION = StateArray([State() for _ in range(3)])
-FELT_ACCELERATION <<= (
-    (1.0 - GROUND_SUPPORT_ACTIVE) * (THRUST_BODY + AERODYNAMIC_FORCE_BODY)
-    - GROUND_SUPPORT_ACTIVE * WEIGHT_BODY
-) / WET_MASS
+# What the liquid feels: acceleration minus gravity (only its magnitude is used).
+EFFECTIVE_ACCELERATION = StateArray([State() for _ in range(3)])
+EFFECTIVE_ACCELERATION <<= ACCELERATION - GRAVITY
 
 # Each tank drains from its lowest point
-OX_HEAD_PRESSURE <<= OX_TANK_LIQUID_DENSITY * FELT_ACCELERATION.norm() * OX_TANK_DEPTH
-FUEL_HEAD_PRESSURE <<= FUEL_TANK_LIQUID_DENSITY * FELT_ACCELERATION.norm() * FUEL_TANK_DEPTH
+OX_HEAD_PRESSURE <<= OX_TANK_LIQUID_DENSITY * EFFECTIVE_ACCELERATION.norm() * OX_TANK_DEPTH
+FUEL_HEAD_PRESSURE <<= FUEL_TANK_LIQUID_DENSITY * EFFECTIVE_ACCELERATION.norm() * FUEL_TANK_DEPTH
 
 
 

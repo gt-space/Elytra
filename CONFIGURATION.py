@@ -13,7 +13,7 @@ from scipy.constants import (
 NAME                    = "Elytra"
 DT                      = 0.1
 T_FINAL                 = 200
-ACCURACY                = 1e-5
+ACCURACY                = None      # such as 1e-5, which is slower and closer
 FILENAME                = "Flight"
 VERBOSE                 = True
 STATISTICS              = True
