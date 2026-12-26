@@ -6,7 +6,7 @@ from fullflow import (
     StateArray,
     Transient,
 )
-from fulldof import (
+from spaceshot import (
     AxialForce,
     Body,
     Coriolis,
@@ -272,7 +272,7 @@ def fly(network, times, read_now):
     results = {}
 
     for time in times:
-        solver.solve(dt=0.02, t_final=time, accuracy=CONFIG.FULLDOF_ACCURACY)
+        solver.solve(dt=CONFIG.DT, t_final=time, accuracy=CONFIG.SPACESHOT_ACCURACY)
         results[time] = read_now()
 
     return results

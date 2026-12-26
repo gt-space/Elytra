@@ -1,4 +1,4 @@
-"""The solid rocket flown many times with random changes, by FullDOF's MonteCarlo. RocketPy then flies
+"""The solid rocket flown many times with random changes, by SpaceShot's MonteCarlo. RocketPy then flies
 each one with the same changes."""
 
 import logging
@@ -10,7 +10,7 @@ from fullflow import (
     State,
     Transient,
 )
-from fulldof import (
+from spaceshot import (
     Inertia,
     Layout,
     MonteCarlo,
@@ -19,9 +19,9 @@ from rich.console import Console
 from rich.table import Table
 
 import CONFIGURATION as CONFIG
-import FullDOFFlight
 import RocketPyFlight
 import SolidRocket
+import SpaceShotFlight
 from Frames import (
     ATTITUDE,
     rotation_matrix,
@@ -34,7 +34,7 @@ warnings.filterwarnings("ignore", message="The rocket has a negative static marg
 
 
 # ============================================================================
-# FullDOF
+# SpaceShot
 # ============================================================================
 
 # ---- What Can Change ---- #
@@ -60,18 +60,18 @@ for path in RocketLayout.parts:
     else:
         PART_MASSES.append(RocketLayout[path].mass)
 
-THRUST, MASS_FLOW, POWER_ON = FullDOFFlight.make_thrust(Rocket, SolidRocket, THRUST_FACTOR)
+THRUST, MASS_FLOW, POWER_ON = SpaceShotFlight.make_thrust(Rocket, SolidRocket, THRUST_FACTOR)
 
 RocketInertia = Inertia(
     "Inertia",
     Rocket,
     masses=[RocketLayout, *SolidRocket.make_propellant(Rocket, RocketLayout, MASS_FLOW)],
 )
-RocketEarth = FullDOFFlight.make_earth(Rocket)
-RocketBody = FullDOFFlight.make_body("Rocket", Rocket, RocketEarth, RocketInertia)
+RocketEarth = SpaceShotFlight.make_earth(Rocket)
+RocketBody = SpaceShotFlight.make_body("Rocket", Rocket, RocketEarth, RocketInertia)
 
-FullDOFFlight.add_thrust("Rocket", Rocket, RocketBody, SolidRocket, THRUST, MASS_FLOW)
-FullDOFFlight.add_aerodynamics(
+SpaceShotFlight.add_thrust("Rocket", Rocket, RocketBody, SolidRocket, THRUST, MASS_FLOW)
+SpaceShotFlight.add_aerodynamics(
     "Rocket",
     Rocket,
     RocketEarth,
@@ -83,7 +83,7 @@ FullDOFFlight.add_aerodynamics(
     DRAG_FACTOR,
     rocket=RocketPyFlight.make_rocket(
         SolidRocket,
-        FullDOFFlight.dry_mass_properties(RocketLayout),
+        SpaceShotFlight.dry_mass_properties(RocketLayout),
         SolidRocket.make_motor(),
         lift=True,
     ),
@@ -105,11 +105,11 @@ PERTURBATIONS = {
 
 def fly():
 
-    Solver.solve(dt=0.02, t_final=TIME, accuracy=CONFIG.FULLDOF_ACCURACY)
+    Solver.solve(dt=CONFIG.DT, t_final=TIME, accuracy=CONFIG.SPACESHOT_ACCURACY)
 
     return {
-        **FullDOFFlight.read(RocketBody),
-        "Dry": FullDOFFlight.dry_mass_properties(RocketLayout),
+        **SpaceShotFlight.read(RocketBody),
+        "Dry": SpaceShotFlight.dry_mass_properties(RocketLayout),
     }
 
 
@@ -162,7 +162,7 @@ if __name__ == "__main__":
 
     table = Table(title=f"Random Flights, After {TIME:g} s", header_style="bold")
 
-    for heading in ("Flight", "Height, RocketPy", "Height, FullDOF", "Distance Apart", "Speed Apart"):
+    for heading in ("Flight", "Height, RocketPy", "Height, SpaceShot", "Distance Apart", "Speed Apart"):
         table.add_column(heading, justify="right")
 
     for number in range(CONFIG.SAMPLES + 1):

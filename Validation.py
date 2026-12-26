@@ -1,4 +1,4 @@
-"""The solid and the liquid rocket, flown by RocketPy and by FullDOF.
+"""The solid and the liquid rocket, flown by RocketPy and by SpaceShot.
 
 Each one is flown three times, and each flight has more in it than the one before:
 
@@ -12,17 +12,17 @@ import warnings
 from fullflow import (
     Network,
 )
-from fulldof import (
+from spaceshot import (
     Inertia,
     Layout,
     LayoutGenerator,
 )
 
 import CONFIGURATION as CONFIG
-import FullDOFFlight
 import LiquidRocket
 import RocketPyFlight
 import SolidRocket
+import SpaceShotFlight
 from Comparison import compare
 
 
@@ -36,7 +36,7 @@ def fly_both(name, design, drag=False, lift=False, wind=(0.0, 0.0, 0.0)):
     environment = RocketPyFlight.make_environment(wind)
     rocket = RocketPyFlight.make_rocket(
         design,
-        FullDOFFlight.dry_mass_properties(layout),
+        SpaceShotFlight.dry_mass_properties(layout),
         design.make_motor(),
         drag,
         lift,
@@ -45,22 +45,22 @@ def fly_both(name, design, drag=False, lift=False, wind=(0.0, 0.0, 0.0)):
     theirs = {time: RocketPyFlight.read(flight, time) for time in design.TIMES}
 
 
-    # ---- FullDOF ---- #
-    THRUST, MASS_FLOW, POWER_ON = FullDOFFlight.make_thrust(network, design)
+    # ---- SpaceShot ---- #
+    THRUST, MASS_FLOW, POWER_ON = SpaceShotFlight.make_thrust(network, design)
 
     inertia = Inertia("Inertia", network, masses=[layout, *design.make_propellant(network, layout, MASS_FLOW)])
-    earth = FullDOFFlight.make_earth(network)
-    body = FullDOFFlight.make_body("Rocket", network, earth, inertia)
+    earth = SpaceShotFlight.make_earth(network)
+    body = SpaceShotFlight.make_body("Rocket", network, earth, inertia)
 
-    FullDOFFlight.add_thrust("Rocket", network, body, design, THRUST, MASS_FLOW)
+    SpaceShotFlight.add_thrust("Rocket", network, body, design, THRUST, MASS_FLOW)
 
     if drag:
-        FullDOFFlight.add_aerodynamics(
+        SpaceShotFlight.add_aerodynamics(
             "Rocket", network, earth, body, design, environment, POWER_ON, wind,
             rocket=rocket if lift else None,
         )
 
-    ours = FullDOFFlight.fly(network, design.TIMES, lambda: FullDOFFlight.read(body))
+    ours = SpaceShotFlight.fly(network, design.TIMES, lambda: SpaceShotFlight.read(body))
 
     compare(f"{design.NAME}: {name}", theirs, ours)
 

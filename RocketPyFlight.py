@@ -70,7 +70,7 @@ def make_rocket(design, dry, motor=None, drag=False, lift=False, drag_factor=1.0
 
 
 def fly(environment, rocket, time_end, start=None):
-    """The start has the time, and the motion of the nose tip as FullDOF gives it."""
+    """The start has the time, and the motion of the nose tip as SpaceShot gives it."""
 
     if start is None:
         start = {

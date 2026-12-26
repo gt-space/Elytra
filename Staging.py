@@ -1,6 +1,6 @@
 """The solid rocket, which separates into an upper stage and a booster after its motor burns out.
 
-RocketPy flies this as three flights, where the last two start from the end of the first. FullDOF
+RocketPy flies this as three flights, where the last two start from the end of the first. SpaceShot
 flies it as one, with a Stage. All of them have drag."""
 
 import logging
@@ -11,23 +11,23 @@ from fullflow import (
     Sequence,
     State,
 )
-from fulldof import (
+from spaceshot import (
     Inertia,
     Layout,
     Stage,
 )
 
 import CONFIGURATION as CONFIG
-import FullDOFFlight
 import RocketPyFlight
 import SolidRocket
+import SpaceShotFlight
 from Comparison import compare
 
 
 def fly_rocketpy(environment, layouts):
 
     whole, upper_stage, booster = (
-        RocketPyFlight.make_rocket(SolidRocket, FullDOFFlight.dry_mass_properties(layout), motor, drag=True)
+        RocketPyFlight.make_rocket(SolidRocket, SpaceShotFlight.dry_mass_properties(layout), motor, drag=True)
         for layout, motor in zip(layouts, (SolidRocket.make_motor(), None, None))
     )
 
@@ -42,28 +42,28 @@ def fly_rocketpy(environment, layouts):
     )
 
 
-def fly_fulldof(network, environment, layouts):
+def fly_spaceshot(network, environment, layouts):
 
     whole, upper_stage, booster = layouts
 
 
     # ---- Before the Separation ---- #
-    THRUST, MASS_FLOW, POWER_ON = FullDOFFlight.make_thrust(network, SolidRocket)
+    THRUST, MASS_FLOW, POWER_ON = SpaceShotFlight.make_thrust(network, SolidRocket)
 
-    earth = FullDOFFlight.make_earth(network)
+    earth = SpaceShotFlight.make_earth(network)
     inertia = Inertia("Inertia", network, masses=[whole, *SolidRocket.make_propellant(network, whole, MASS_FLOW)])
-    rocket = FullDOFFlight.make_body("Rocket", network, earth, inertia)
+    rocket = SpaceShotFlight.make_body("Rocket", network, earth, inertia)
 
-    FullDOFFlight.add_thrust("Rocket", network, rocket, SolidRocket, THRUST, MASS_FLOW)
-    FullDOFFlight.add_aerodynamics("Rocket", network, earth, rocket, SolidRocket, environment, POWER_ON)
+    SpaceShotFlight.add_thrust("Rocket", network, rocket, SolidRocket, THRUST, MASS_FLOW)
+    SpaceShotFlight.add_aerodynamics("Rocket", network, earth, rocket, SolidRocket, environment, POWER_ON)
 
 
     # ---- After the Separation ---- #
     pieces = []
 
     for name, layout in (("Upper Stage", upper_stage), ("Booster", booster)):
-        piece = FullDOFFlight.make_body(name, network, earth, layout)
-        FullDOFFlight.add_aerodynamics(name, network, earth, piece, SolidRocket, environment)
+        piece = SpaceShotFlight.make_body(name, network, earth, layout)
+        SpaceShotFlight.add_aerodynamics(name, network, earth, piece, SolidRocket, environment)
         pieces.append(piece)
 
     SEPARATION = State(0.0)
@@ -78,10 +78,10 @@ def fly_fulldof(network, environment, layouts):
 
 
     # ---- Fly ---- #
-    return FullDOFFlight.fly(
+    return SpaceShotFlight.fly(
         network,
         CONFIG.STAGING_TIMES,
-        lambda: [FullDOFFlight.read(body) for body in (rocket, *pieces)],
+        lambda: [SpaceShotFlight.read(body) for body in (rocket, *pieces)],
     )
 
 
@@ -102,7 +102,7 @@ if __name__ == "__main__":
     ]
 
     flights = fly_rocketpy(environment, layouts)
-    results = fly_fulldof(network, environment, layouts)
+    results = fly_spaceshot(network, environment, layouts)
 
     for i, name in enumerate(("Before Separation", "Upper Stage", "Booster")):
 

@@ -5,7 +5,7 @@ import rocketpy
 from fullflow import (
     State,
 )
-from fulldof import (
+from spaceshot import (
     BurningGrain,
     Commodity,
 )
@@ -77,7 +77,7 @@ def make_motor(thrust_factor=1.0):
 
 
 # ============================================================================
-# FullDOF
+# SpaceShot
 # ============================================================================
 
 def make_propellant(network, layout, mass_flow):

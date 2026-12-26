@@ -4,21 +4,21 @@ from rich.markup import escape
 from rich.table import Table
 
 
-def compare(name, rocketpy, fulldof):
+def compare(name, rocketpy, spaceshot):
     """Print two sets of results side by side. Each has a time, and then a value for each label."""
 
     table = Table(title=name, header_style="bold")
     table.add_column(escape("Time [s]"), justify="right")
     table.add_column("")
     table.add_column("RocketPy", justify="right")
-    table.add_column("FullDOF", justify="right")
+    table.add_column("SpaceShot", justify="right")
     table.add_column("Difference", justify="right")
 
     for time in rocketpy:
         for i, label in enumerate(rocketpy[time]):
 
             a = np.atleast_1d(rocketpy[time][label])
-            b = np.atleast_1d(fulldof[time][label])
+            b = np.atleast_1d(spaceshot[time][label])
 
             table.add_row(
                 f"{time:g}" if i == 0 else "",
