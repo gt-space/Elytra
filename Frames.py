@@ -1,6 +1,6 @@
-"""Changing between the axes of SpaceShot and RocketPy.
+"""Changing between the axes of spaceshot and RocketPy.
 
-SpaceShot has its body X axis along the rocket and RocketPy has its Z axis there, so the numbers of a
+spaceshot has its body X axis along the rocket and RocketPy has its Z axis there, so the numbers of a
 vector in body axes move over by one place. Launch axes are east, north and up in both."""
 
 import numpy as np

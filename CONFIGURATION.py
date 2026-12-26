@@ -7,7 +7,7 @@ LATITUDE                = 40.87     # [deg]
 LONGITUDE               = -119.11   # [deg]
 ELEVATION               = 1200.0    # [m]
 
-# The Earth is flat in RocketPy, so gravity always pulls the same way. With this, it does in SpaceShot
+# The Earth is flat in RocketPy, so gravity always pulls the same way. With this, it does in spaceshot
 # too. Turn it off to see what a round Earth changes.
 FLAT_EARTH              = True
 
@@ -46,7 +46,7 @@ FILENAME                = "Dispersion.h5"
 # Solvers
 # ============================================================================
 
-DT                      = 0.1       # the largest step of SpaceShot [s]. It takes smaller ones where it has to.
+DT                      = 0.1       # the largest step of spaceshot [s]. It takes smaller ones where it has to.
 SPACESHOT_ACCURACY      = 1e-6
 ROCKETPY_TOLERANCE      = 1e-9
 

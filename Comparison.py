@@ -11,7 +11,7 @@ def compare(name, rocketpy, spaceshot):
     table.add_column(escape("Time [s]"), justify="right")
     table.add_column("")
     table.add_column("RocketPy", justify="right")
-    table.add_column("SpaceShot", justify="right")
+    table.add_column("spaceshot", justify="right")
     table.add_column("Difference", justify="right")
 
     for time in rocketpy:

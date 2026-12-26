@@ -1,4 +1,4 @@
-"""The solid and the liquid rocket, flown by RocketPy and by SpaceShot.
+"""The solid and the liquid rocket, flown by RocketPy and by spaceshot.
 
 Each one is flown three times, and each flight has more in it than the one before:
 
@@ -45,7 +45,7 @@ def fly_both(name, design, drag=False, lift=False, wind=(0.0, 0.0, 0.0)):
     theirs = {time: RocketPyFlight.read(flight, time) for time in design.TIMES}
 
 
-    # ---- SpaceShot ---- #
+    # ---- spaceshot ---- #
     THRUST, MASS_FLOW, POWER_ON = SpaceShotFlight.make_thrust(network, design)
 
     inertia = Inertia("Inertia", network, masses=[layout, *design.make_propellant(network, layout, MASS_FLOW)])

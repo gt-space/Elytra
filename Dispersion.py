@@ -1,4 +1,4 @@
-"""The solid rocket flown many times with random changes, by SpaceShot's MonteCarlo. RocketPy then flies
+"""The solid rocket flown many times with random changes, by spaceshot's MonteCarlo. RocketPy then flies
 each one with the same changes."""
 
 import logging
@@ -34,7 +34,7 @@ warnings.filterwarnings("ignore", message="The rocket has a negative static marg
 
 
 # ============================================================================
-# SpaceShot
+# spaceshot
 # ============================================================================
 
 # ---- What Can Change ---- #
@@ -162,7 +162,7 @@ if __name__ == "__main__":
 
     table = Table(title=f"Random Flights, After {TIME:g} s", header_style="bold")
 
-    for heading in ("Flight", "Height, RocketPy", "Height, SpaceShot", "Distance Apart", "Speed Apart"):
+    for heading in ("Flight", "Height, RocketPy", "Height, spaceshot", "Distance Apart", "Speed Apart"):
         table.add_column(heading, justify="right")
 
     for number in range(CONFIG.SAMPLES + 1):

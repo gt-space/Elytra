@@ -1,6 +1,6 @@
 """The solid rocket, which separates into an upper stage and a booster after its motor burns out.
 
-RocketPy flies this as three flights, where the last two start from the end of the first. SpaceShot
+RocketPy flies this as three flights, where the last two start from the end of the first. spaceshot
 flies it as one, with a Stage. All of them have drag."""
 
 import logging
