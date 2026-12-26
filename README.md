@@ -1,35 +1,56 @@
 # FullDOF Against RocketPy
 
-The same solid rocket flown by [FullDOF](https://github.com/gt-space/FullDOF) and by [RocketPy](https://github.com/RocketPy-Team/RocketPy).
+The same rockets flown by [FullDOF](https://github.com/gt-space/FullDOF) and by [RocketPy](https://github.com/RocketPy-Team/RocketPy).
 
 ```sh
 python3 -m pip install -r requirements.txt
-python3 Validation.py
+python3 Validation.py       # a solid and a liquid rocket, three flights each
+python3 Staging.py          # one that separates into two pieces
+python3 Dispersion.py       # random flights
 ```
 
-It flies three times, and prints both answers side by side at six times in each flight:
+Both programs get the same dry mass properties, thrust, air and aerodynamic coefficients. Each one works out the rest by itself. There is no launch rail in either one, so the rockets are already flying at the start.
 
-| Flight | What is in it |
-| --- | --- |
-| No Air | Weight, thrust, burning propellant, a turning Earth, and a rocket that starts off turning |
-| Drag | The same with drag |
-| Full | The same with drag, lift on the nose and fins, and wind |
+## Results
 
-Both get the same dry mass properties, thrust, air and aerodynamic coefficients. Each one works out the rest by itself. There is no launch rail in either one, so the rocket is already flying at the start.
+How far apart the nose tips are at the end:
 
-## What Is Different
+| Flight | Height | Apart |
+| --- | --- | --- |
+| Solid rocket after 25 s, with no air | 10.8 km | 0.33 m |
+| With drag | 4.6 km | 0.33 m |
+| With drag, lift and wind | 4.5 km | 0.28 m |
+| Liquid rocket after 40 s, with no air | 24.8 km | 2.9 m |
+| With drag | 12.5 km | 0.88 m |
+| With drag, lift and wind | 13.0 km | 0.35 m |
+| Upper stage, 10 s after separation | 3.4 km | 0.18 m |
+| Booster, 10 s after separation | 3.2 km | 0.19 m |
+| Ten random flights after 15 s | 3.5 to 4.1 km | 0.09 to 0.84 m |
 
-After 25 s the two are less than 0.5 m apart in all three flights, between 4 and 11 km up. Most of that is from two things:
+## Where They Differ
 
-- **While the motor burns, RocketPy is about 0.05 m/s faster.** Its equations have a term for how quickly the center of gravity speeds up. It takes that from a table with straight lines between the points, where the second derivative is always zero. A flight straight up that was worked out separately agrees with FullDOF, and RocketPy agrees to 0.002 m/s once it is given the right value.
-- **RocketPy leaves the turning Earth out of the rotation of the rocket.** The nose is about 0.04 degrees apart after 25 s.
+These were each checked against an answer that was worked out separately, and FullDOF had it right.
 
-RocketPy warns that the rocket is unstable in the first two flights. That is expected, since they have no lift.
+- **Leftover propellant.** RocketPy flies a liquid rocket as if everything in its tanks burns. With 6% of the propellant and the pressurant left over, its mass flow is 15.5% too high, and the liquid rocket ends up 370 m away with no air. `FIX_ROCKETPY_MASS_FLOW` gives it the mass flow that its own tanks add up to, which is how the results above were made.
+- **Changing thrust.** RocketPy leaves out how quickly the center of gravity speeds up, since it takes that from a table with straight lines between the points. The solid rocket is about 0.05 m/s faster while it burns.
+
+These are left out by RocketPy on purpose, or kept out of the comparison:
+
+- **A round Earth.** RocketPy has a flat one. `FLAT_EARTH` gives FullDOF the same.
+- **The turning Earth, in how a rocket turns.** The noses are about 0.04 degrees apart after 25 s.
+- **A center of gravity off of the centerline.** With a different mass for each fin, the random flights are up to 16 m apart. The fins share one mass here.
+
+What this does not cover: a launch rail, canards, roll from the fins, slosh, a parachute, and the part of the normal force that grows with the square of the angle.
 
 ## Files
 
 | File | What it has |
 | --- | --- |
-| `Validation.py` | The rocket, both simulations and the comparison |
-| `ROCKET.step`, `BILL_OF_MATERIALS.csv` | The drawing and the masses |
-| `LAYOUT_MAP.h5` | What FullDOF reads from the drawing. `READ_STEP_FILE = True` makes it again, and needs build123d. |
+| `CONFIGURATION.py` | The start of the flight, the wind and the settings |
+| `SolidRocket.py`, `LiquidRocket.py` | Each rocket, with its motor for RocketPy and its propellant for FullDOF |
+| `Coefficients.py` | Drag and lift, for both |
+| `RocketPyFlight.py`, `FullDOFFlight.py` | How each program flies a rocket |
+| `Draining.py` | Propellant that is used up |
+| `Frames.py` | Changing between the axes of the two |
+| `Comparison.py` | Prints the results side by side |
+| `Resources/` | The drawings, bills of materials and layout maps |
