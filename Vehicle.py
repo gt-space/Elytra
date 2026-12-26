@@ -37,13 +37,6 @@ VehicleLayout = Layout(
     CONFIG.BILL_OF_MATERIALS,
 )
 
-AvionicsUnmodeled = VehicleLayout.add(
-    "Nosecone/Avionics Unmodeled",
-    mass=CONFIG.AVIONICS_UNMODELED_MASS,
-    center=CONFIG.AVIONICS_UNMODELED_POSITION,
-)
-AVIONICS_UNMODELED_MASS = AvionicsUnmodeled.mass
-
 COPV_CONTAINER = VehicleLayout["COPV/COPV Volume"]
 OX_TANK_CONTAINER = VehicleLayout["Oxidizer Tank/Oxidizer Tank Volume"]
 FUEL_TANK_CONTAINER = VehicleLayout["Fuel Tank/Fuel Tank Volume"]

@@ -6,7 +6,6 @@ from Vehicle import (
     Vehicle,
     ETA_CSTAR,
     ETA_CF,
-    AVIONICS_UNMODELED_MASS,
 )
 
 
@@ -15,7 +14,6 @@ from Vehicle import (
 PERTURBATIONS = {
     "ETA_CSTAR": (ETA_CSTAR, "offset", "uniform", -0.01, 0.01),
     "ETA_CF":    (ETA_CF,    "offset", "uniform", -0.01, 0.01),
-    "Avionics Unmodeled Mass": (AVIONICS_UNMODELED_MASS, "factor", "normal", 1.0, 0.25),
 }
 
 

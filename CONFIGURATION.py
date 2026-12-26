@@ -48,15 +48,6 @@ TERRAIN_GROUP           = "terrain"
 
 
 # ============================================================================
-# Unmodeled Mass
-# ============================================================================
-
-# Extra wiring, harnesses, adhesives and fasteners in the avionics bay. This is a guess.
-AVIONICS_UNMODELED_MASS     = 2.0
-AVIONICS_UNMODELED_POSITION = [-1.73, 0.0, 0.0]     # the middle of the avionics bay
-
-
-# ============================================================================
 # Launch
 # ============================================================================
 
