@@ -24,7 +24,7 @@ def fly():
     return Solver.solve(
         dt=CONFIG.DT,
         t_final=CONFIG.T_FINAL,
-        accuracy=CONFIG.ACCURACY,
+        adaptive=CONFIG.ACCURACY,
         verbose=False,
         statistics=False,
         history="minimal",

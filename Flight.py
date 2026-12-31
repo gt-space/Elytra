@@ -33,7 +33,7 @@ def fly(filename=CONFIG.FILENAME):
     return Solver.solve(
         dt=CONFIG.DT,
         t_final=CONFIG.T_FINAL,
-        accuracy=CONFIG.ACCURACY,
+        adaptive=CONFIG.ACCURACY,
         filename=filename,
         verbose=CONFIG.VERBOSE,
         statistics=CONFIG.STATISTICS,

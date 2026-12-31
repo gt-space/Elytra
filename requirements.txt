@@ -8,7 +8,6 @@
 
 fullflow>=6.0.0
 spaceshot>=0.0.1
-fullplot>=2.0.1
 numpy
 scipy
 

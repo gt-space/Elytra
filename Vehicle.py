@@ -7,7 +7,7 @@ from scipy.constants import (
     degree,
 )
 
-import fullplot as fplt
+import fullflow.plotting as fplt
 from fullflow import (
     Network,
     State,
