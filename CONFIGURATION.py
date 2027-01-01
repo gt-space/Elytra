@@ -13,11 +13,11 @@ from scipy.constants import (
 NAME                    = "Elytra"
 DT                      = 0.02
 T_FINAL                 = 200
-ACCURACY                = None      # such as 1e-5, which is slower and closer
+ACCURACY                = None 
 FILENAME                = "Flight"
 VERBOSE                 = True
 STATISTICS              = True
-APOGEE                  = True      # stop there
+APOGEE                  = True
 
 
 # ============================================================================
@@ -44,7 +44,7 @@ ATMOSPHERE_MAP          = "Resources/ATMOSPHERE_MAP.h5"
 ATMOSPHERE_GROUP        = "atmosphere"
 
 WIND_MAP                = "Resources/WIND_MAP.h5"
-WIND_GROUP              = "wind_0336"     # "wind" is the mean. The others are "wind_0001" to "wind_0500".
+WIND_GROUP              = "wind_0336"
 
 TERRAIN_MAP             = "Resources/TERRAIN_MAP.h5"
 TERRAIN_GROUP           = "terrain"
