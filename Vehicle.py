@@ -130,7 +130,6 @@ AMBIENT_SPEED_OF_SOUND = State()
 GRAVITY = StateArray.full((3,), 0.0)
 
 # ---- Which Atmosphere ---- #
-# "atmosphere" is the mean. The others are "atmosphere_0001" to "atmosphere_0100".
 ATMOSPHERE_REALIZATION = State(CONFIG.ATMOSPHERE_GROUP)
 
 # ---- Wind Velocity [m/s] ---- #
