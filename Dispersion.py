@@ -1,4 +1,4 @@
-from spaceshot import MonteCarlo
+from fullflow import MonteCarlo
 
 import CONFIGURATION as CONFIG
 from Flight import Solver
@@ -19,14 +19,12 @@ PERTURBATIONS = {
 
 def fly():
 
-    Solver.initialize(verbose=False, statistics=False)
+    Solver.initialize()
 
     return Solver.solve(
         dt=CONFIG.DT,
         t_final=CONFIG.T_FINAL,
         adaptive=CONFIG.ACCURACY,
-        verbose=False,
-        statistics=False,
         history="minimal",
         store={
             "Altitude [km]": "max",
@@ -41,12 +39,10 @@ if __name__ == "__main__":
     Dispersion = MonteCarlo(
         Vehicle,
         PERTURBATIONS,
-        fly,
+        run=fly,
         samples=CONFIG.MONTE_CARLO_SAMPLES,
         seed=CONFIG.MONTE_CARLO_SEED,
         workers=CONFIG.MONTE_CARLO_WORKERS,
         filename=CONFIG.MONTE_CARLO_FILENAME,
     )
-
-    for name, values in Dispersion.outputs.items():
-        print(f"{name:20s} nominal {values[0]:.4g}, mean {values[1:].mean():.4g}, spread {values[1:].std():.4g}")
+    print(Dispersion)

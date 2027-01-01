@@ -1,9 +1,4 @@
-from scipy.constants import (
-    liter,
-)
-import fullflow.plotting as fplt
 from fullflow import (
-    Sensor,
     Sequence,
     State,
 )
@@ -24,94 +19,54 @@ from Vehicle import (
 # Main Valves
 # ============================================================================
 
-OxLowLiquidLine = fplt.Trace(
-    x=[0.0, CONFIG.T_FINAL],
-    y=[CONFIG.OX_SHUTDOWN_VOLUME / liter] * 2,
-    name="Ox Low Liquid",
-    role="blueline",
-)
-
-FuelLowLiquidLine = fplt.Trace(
-    x=[0.0, CONFIG.T_FINAL],
-    y=[CONFIG.FUEL_SHUTDOWN_VOLUME / liter] * 2,
-    name="Fuel Low Liquid",
-    role="blueline",
-)
-
-OxLiquidSensor = Sensor(
-    "Ox Liquid Volume Sensor", Vehicle,
-    reading=OX_TANK_LIQUID_VOLUME / liter,
-    conditions=OxLowLiquidLine,
-)
-
-FuelLiquidSensor = Sensor(
-    "Fuel Liquid Volume Sensor", Vehicle,
-    reading=FUEL_TANK_LIQUID_VOLUME / liter,
-    conditions=FuelLowLiquidLine,
-)
-
-def LowPropellant(t, ox_volume, fuel_volume, triggered):
-    """Locate the first reserve crossing without changing valve algebraics."""
-    if (ox_volume <= CONFIG.OX_SHUTDOWN_VOLUME
-            or fuel_volume <= CONFIG.FUEL_SHUTDOWN_VOLUME):
-        return 1.0
-    return triggered
+if not 0.0 < CONFIG.MAIN_VALVE_OPEN_TIME < CONFIG.T_FINAL:
+    raise ValueError("MAIN_VALVE_OPEN_TIME must be inside the transient interval")
 
 
-# Just makes the solver check the region where valves could have closed.
-# Doesn't actually close the valves itself
-LOW_PROPELLANT_TRIGGERED = State(0.0)
-LowPropellantEvent = Sequence(
-    "Low Propellant Threshold",
+def MainValve(t, ox_volume, fuel_volume, valve_state):
+    """Opens at startup, and closes when either propellant is low."""
+    if ox_volume <= CONFIG.OX_SHUTDOWN_VOLUME or fuel_volume <= CONFIG.FUEL_SHUTDOWN_VOLUME: return 0.0
+    if t >= CONFIG.MAIN_VALVE_OPEN_TIME: return 1.0
+    return valve_state
+
+
+OxMainValve = Sequence(
+    "Ox Main Valve",
     Vehicle,
-    target=LOW_PROPELLANT_TRIGGERED,
-    function=LowPropellant,
-    inputs=[OX_TANK_LIQUID_VOLUME, FUEL_TANK_LIQUID_VOLUME, LOW_PROPELLANT_TRIGGERED],
+    target=OMV_STATE,
+    function=MainValve,
+    inputs=[OX_TANK_LIQUID_VOLUME, FUEL_TANK_LIQUID_VOLUME, OMV_STATE],
+    event=True,
+)
+
+FuelMainValve = Sequence(
+    "Fuel Main Valve",
+    Vehicle,
+    target=FMV_STATE,
+    function=MainValve,
+    inputs=[OX_TANK_LIQUID_VOLUME, FUEL_TANK_LIQUID_VOLUME, FMV_STATE],
     event=True,
 )
 
 
+# ============================================================================
+# Ground Support
+# ============================================================================
 
-# ---- Startup ---- #
-if not 0.0 < CONFIG.MAIN_VALVE_OPEN_TIME < CONFIG.T_FINAL:
-    raise ValueError("MAIN_VALVE_OPEN_TIME must be inside the transient interval")
+def GroundSupport(t, support_state):
+    """Lets go when the main valves open."""
+    if t >= CONFIG.MAIN_VALVE_OPEN_TIME: return 0.0
+    return support_state
 
-OpenMainValves = fplt.Trace(
-    x=[0.0, CONFIG.T_FINAL],
-    y=[1.0, 1.0],
-    name="Open Main Valves",
-    role="command",
+
+GroundSupportRelease = Sequence(
+    "Ground Support Release",
+    Vehicle,
+    target=GROUND_SUPPORT_ACTIVE,
+    function=GroundSupport,
+    inputs=[GROUND_SUPPORT_ACTIVE],
+    event=True,
 )
-
-ReleaseGroundSupport = fplt.Trace(
-    x=[0.0, CONFIG.T_FINAL],
-    y=[0.0, 0.0],
-    name="Release Ground Support",
-    role="command",
-)
-
-
-# ---- Main Valve Shutdown ---- #
-CloseMainValves = fplt.Trace(
-    x=[0.0, CONFIG.T_FINAL],
-    y=[0.0, 0.0],
-    name="Close Main Valves",
-    role="command",
-)
-
-MainValveSequence = Sequence("Main Valve Sequence", Vehicle)
-
-MainValveSequence.command(FMV_STATE, OpenMainValves, condition=CONFIG.MAIN_VALVE_OPEN_TIME)
-MainValveSequence.command(OMV_STATE, OpenMainValves, condition=CONFIG.MAIN_VALVE_OPEN_TIME)
-MainValveSequence.command(GROUND_SUPPORT_ACTIVE, ReleaseGroundSupport, condition=CONFIG.MAIN_VALVE_OPEN_TIME)
-
-# Register shutdown last so it overrides the startup commands.
-
-MainValveSequence.command(FMV_STATE, CloseMainValves, condition=(OxLiquidSensor, "Ox Low Liquid"))
-MainValveSequence.command(OMV_STATE, CloseMainValves, condition=(OxLiquidSensor, "Ox Low Liquid"))
-
-MainValveSequence.command(FMV_STATE, CloseMainValves, condition=(FuelLiquidSensor, "Fuel Low Liquid"))
-MainValveSequence.command(OMV_STATE, CloseMainValves, condition=(FuelLiquidSensor, "Fuel Low Liquid"))
 
 
 # ============================================================================
@@ -122,15 +77,9 @@ APOGEE_STATE = State(0.0)
 
 
 def DetectApogee(t, altitude_rate, state):
-    if altitude_rate is None:
-        return state
-
-    if state == 0.0 and altitude_rate > 0.1:
-        return 1.0
-
-    if state == 1.0 and altitude_rate <= 0.0:
-        return 2.0
-
+    """0 on the pad, 0.5 on the way up, and 1 at apogee."""
+    if state == 0.0 and altitude_rate > 0.1: return 0.5
+    if state == 0.5 and altitude_rate <= 0.0: return 1.0
     return state
 
 
@@ -144,21 +93,4 @@ if CONFIG.APOGEE:
         event=True,
     )
 
-
-    ApogeeLine = fplt.Trace(
-        x=[0.0, CONFIG.T_FINAL],
-        y=[1.5, 1.5],
-        name="Apogee",
-        role="redline",
-    )
-
-    ApogeeSensor = Sensor(
-        "Apogee Sensor", Vehicle,
-        reading=APOGEE_STATE,
-        conditions=ApogeeLine,
-    )
-
-    ApogeeSequence.abort(
-        condition=(ApogeeSensor, "Apogee"),
-        message="Apogee reached",
-    )
+    ApogeeSequence.abort(APOGEE_STATE, message="Apogee reached")

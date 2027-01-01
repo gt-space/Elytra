@@ -23,10 +23,7 @@ import CONFIGURATION as CONFIG
 # ============================================================================
 
 # ---- Network ---- #
-Vehicle = Network(f"{CONFIG.NAME}")
-
-
-
+Vehicle = Network(CONFIG.NAME)
 
 
 # ---- Layout ---- #
@@ -46,20 +43,16 @@ OX_TANK_VOLUME = OX_TANK_CONTAINER.volume
 FUEL_TANK_VOLUME = FUEL_TANK_CONTAINER.volume
 
 
-
 # ---- Aerodynamics Map ---- #
 AERODYNAMICS_MAP = fplt.open(CONFIG.AERODYNAMICS_MAP)
-
 
 
 # ---- Engine Map ---- #
 ENGINE_MAP = fplt.open(CONFIG.ENGINE_MAP)
 
 
-
 # ---- Terrain Map ---- #
 TERRAIN_MAP = fplt.open(CONFIG.TERRAIN_MAP)
-
 
 
 # ============================================================================
@@ -69,9 +62,8 @@ TERRAIN_MAP = fplt.open(CONFIG.TERRAIN_MAP)
 # ---- Earth Rotation [rad/s] ---- #
 EARTH_RATE_LAUNCH = StateArray.full((3,), 0.0)
 
-# ---- Launch Frame: Position of the Dry Center of Gravity [m] ---- #
+# ---- Launch Frame: Position of the Dry Center of Gravity (East, North, Up From the Pad) [m] ---- #
 POSITION = StateArray([State(v) for v in CONFIG.POSITION])
-X, Y, Z = POSITION  # East, North, Up (relative to launch pad)
 
 # ---- Launch Frame: Position of the Wet Center of Gravity [m] ---- #
 CG_POSITION = StateArray([State() for _ in range(3)])
@@ -87,11 +79,9 @@ HEIGHT_ABOVE_TERRAIN = State()
 
 # ---- Launch Frame: Velocity [m/s] ---- #
 VELOCITY = StateArray([State() for _ in range(3)])
-VX, VY, VZ = VELOCITY
 
 # ---- Body Frame: Velocity [m/s] ---- #
 VELOCITY_BODY = StateArray.full((3,), 0.0)
-VX_BODY, VY_BODY, VZ_BODY = VELOCITY_BODY
 
 # ---- Launch Frame: Acceleration [m/s^2] ---- #
 ACCELERATION = StateArray([State() for _ in range(3)])
@@ -101,14 +91,12 @@ ACCELERATION_BODY = StateArray([State() for _ in range(3)])
 
 # ---- Body Orientation ---- #
 QUATERNION = StateArray([State(v) for v in CONFIG.QUATERNION])
-Q0, Q1, Q2, Q3 = QUATERNION
 
 # ---- Body-to-Launch Rotation ---- #
 ROTATION_BODY_TO_LAUNCH = StateArray([[State(float(i == j)) for j in range(3)] for i in range(3)])
 
 # ---- Body Frame: Angular Velocity [rad/s] ---- #
 ANGULAR_VELOCITY = StateArray.full((3,), 0.0)
-WX, WY, WZ = ANGULAR_VELOCITY
 
 # ---- Body Frame: Angular Acceleration [rad/s^2] ---- #
 ANGULAR_ACCELERATION = StateArray([State() for _ in range(3)])
@@ -143,17 +131,14 @@ GRAVITY = StateArray.full((3,), 0.0)
 
 # ---- Wind Velocity [m/s] ---- #
 WIND_VELOCITY = StateArray.full((3,), 0.0)
-WIND_X, WIND_Y, WIND_Z = WIND_VELOCITY
 
 # ---- Air-Relative Velocity: Launch Frame [m/s] ---- #
 AIR_RELATIVE_VELOCITY_LAUNCH = StateArray([State() for _ in range(3)])
-AIR_RELATIVE_VX, AIR_RELATIVE_VY, AIR_RELATIVE_VZ = AIR_RELATIVE_VELOCITY_LAUNCH
 
 AIR_RELATIVE_VELOCITY_LAUNCH <<= VELOCITY - WIND_VELOCITY
 
 # ---- Air-Relative Velocity: Body Frame [m/s] ---- #
 AIR_RELATIVE_VELOCITY_BODY = StateArray([State() for _ in range(3)])
-AIR_VX_BODY, AIR_VY_BODY, AIR_VZ_BODY = AIR_RELATIVE_VELOCITY_BODY
 
 # ---- Aerodynamic Conditions ---- #
 AIRSPEED = State()
@@ -186,7 +171,6 @@ WET_MASS = State()
 # ---- Center of Gravity: Body Frame [m] ---- #
 CG_DRY_BODY = StateArray([State(v) for v in VehicleLayout.center_of_gravity.value])
 CG_WET_BODY = StateArray([State() for _ in range(3)])
-CG_WET_X, CG_WET_Y, CG_WET_Z = CG_WET_BODY
 
 # ---- Inertia Tensor [kg*m^2] ---- #
 INERTIA_ABOUT_WET_CG = StateArray([[State() for _ in range(3)] for _ in range(3)])
@@ -302,7 +286,6 @@ TOTAL_IMPULSE = State(0.0)
 # ============================================================================
 # Tracks
 # ============================================================================
-
 
 # ---- Kinematics Tracks ---- #
 Vehicle.track("Position Launch [km]", POSITION / kilo)

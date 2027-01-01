@@ -26,7 +26,6 @@ from Vehicle import (
 )
 
 
-
 # ---- Property Maps ---- #
 COPVGas = Map.from_hdf5(
     "COPV Pressurant Gas", Vehicle, CONFIG.FLUIDS_MAP,
@@ -35,7 +34,6 @@ COPVGas = Map.from_hdf5(
 )
 
 COPV_GAS_DENSITY <<= COPVGas.density
-
 
 
 # ---- Components ----#

@@ -89,8 +89,6 @@ OX_TANK_LIQUID_DENSITY <<= TankOx.density
 FUEL_TANK_LIQUID_DENSITY <<= TankFuel.density
 
 
-
-
 # ---- Pressure Relief Logic ---- #
 def PressureRelief(t, pressure, set_pressure):
     if pressure > set_pressure : return 1.0
@@ -132,7 +130,6 @@ FUEL_COLLAPSE_HEAT_RATE <<= (
     * (FUEL_PRESSURANT_TOTAL_ENTHALPY - FuelUllageGas.enthalpy
         + FuelUllageGas.specific_heat_cp / FuelUllageGas.thermal_expansion_coefficient)
 )
-
 
 
 # ---- Components ---- #
@@ -198,7 +195,6 @@ EFFECTIVE_ACCELERATION <<= ACCELERATION - GRAVITY
 # Each tank drains from its lowest point
 OX_HEAD_PRESSURE <<= OX_TANK_LIQUID_DENSITY * EFFECTIVE_ACCELERATION.norm() * OX_TANK_DEPTH
 FUEL_HEAD_PRESSURE <<= FUEL_TANK_LIQUID_DENSITY * EFFECTIVE_ACCELERATION.norm() * FUEL_TANK_DEPTH
-
 
 
 OxUllageBalance = Balance(

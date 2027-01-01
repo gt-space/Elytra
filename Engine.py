@@ -84,8 +84,6 @@ EngineProperties = Map.from_hdf5(
 )
 
 
-
-
 CHAMBER_TEMPERATURE <<= EngineProperties.temperature
 
 
