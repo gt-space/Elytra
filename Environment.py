@@ -33,6 +33,7 @@ from Vehicle import (
     ATMOSPHERE_REALIZATION,
     GRAVITY,
     WIND_VELOCITY,
+    WIND_REALIZATION,
 )
 
 
@@ -131,7 +132,7 @@ Wind = Map.from_hdf5(
     "Wind",
     Vehicle,
     CONFIG.WIND_MAP,
-    group=CONFIG.WIND_GROUP,
+    group=WIND_REALIZATION,
     inputs={
         "altitude": ALTITUDE,
         "latitude": LATITUDE,
