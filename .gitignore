@@ -48,3 +48,7 @@ dragmodel*.h5
 # ---- VS Code ---- #
 /.vscode/*
 !/.vscode/extensions.json
+
+
+# ---- References (keep last: overrides every rule above) ---- #
+!/References/**
