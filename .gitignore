@@ -52,3 +52,7 @@ dragmodel*.h5
 
 # ---- References (keep last: overrides every rule above) ---- #
 !/References/**
+
+
+# ---- Over GitHub's 100 MB limit (must stay below the References rule) ---- #
+/References/dragmodel.h5

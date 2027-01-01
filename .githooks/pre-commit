@@ -1,0 +1,15 @@
+#!/bin/sh
+# Keep files over GitHub's 100 MB limit out of commits.
+# Enable once per clone: git config core.hooksPath .githooks
+limit=$((100 * 1024 * 1024))
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+git -c core.quotePath=false diff --cached --name-only --diff-filter=d |
+while IFS= read -r f; do
+    size=$(git cat-file -s ":$f" 2>/dev/null) || continue
+    [ "$size" -gt "$limit" ] || continue
+
+    git rm --cached --quiet -- "$f" || exit 1
+    printf '/%s\n' "$f" >> .gitignore
+    echo "pre-commit: skipped $f ($((size / 1048576)) MB), added to .gitignore"
+done || exit 1
