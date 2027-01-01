@@ -1,4 +1,5 @@
 from fullflow import MonteCarlo
+from spaceshot import ProgressBar
 
 import CONFIGURATION as CONFIG
 from Flight import Solver
@@ -36,13 +37,15 @@ def fly():
 
 if __name__ == "__main__":
 
-    Dispersion = MonteCarlo(
-        Vehicle,
-        PERTURBATIONS,
-        run=fly,
-        samples=CONFIG.MONTE_CARLO_SAMPLES,
-        seed=CONFIG.MONTE_CARLO_SEED,
-        workers=CONFIG.MONTE_CARLO_WORKERS,
-        filename=CONFIG.MONTE_CARLO_FILENAME,
-    )
+    with ProgressBar(CONFIG.MONTE_CARLO_FILENAME, CONFIG.MONTE_CARLO_SAMPLES):
+        Dispersion = MonteCarlo(
+            Vehicle,
+            PERTURBATIONS,
+            run=fly,
+            samples=CONFIG.MONTE_CARLO_SAMPLES,
+            seed=CONFIG.MONTE_CARLO_SEED,
+            workers=CONFIG.MONTE_CARLO_WORKERS,
+            filename=CONFIG.MONTE_CARLO_FILENAME,
+        )
+
     print(Dispersion)
