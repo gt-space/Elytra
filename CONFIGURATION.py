@@ -43,6 +43,9 @@ ENGINE_GROUP            = "engine"
 ATMOSPHERE_MAP          = "Resources/ATMOSPHERE_MAP.h5"
 ATMOSPHERE_GROUP        = "atmosphere"
 
+WIND_MAP                = "Resources/WIND_MAP.h5"
+WIND_GROUP              = "wind_0336"     # "wind" is the mean. The others are "wind_0001" to "wind_0500".
+
 TERRAIN_MAP             = "Resources/TERRAIN_MAP.h5"
 TERRAIN_GROUP           = "terrain"
 

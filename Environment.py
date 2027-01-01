@@ -32,6 +32,7 @@ from Vehicle import (
     AMBIENT_SPEED_OF_SOUND,
     ATMOSPHERE_REALIZATION,
     GRAVITY,
+    WIND_VELOCITY,
 )
 
 
@@ -123,6 +124,24 @@ AMBIENT_PRESSURE <<= Atmosphere.pressure
 AMBIENT_TEMPERATURE <<= Atmosphere.temperature
 AMBIENT_DENSITY <<= Atmosphere.density
 AMBIENT_SPEED_OF_SOUND <<= Atmosphere.speed_of_sound
+
+
+# ---- Wind ---- #
+Wind = Map.from_hdf5(
+    "Wind",
+    Vehicle,
+    CONFIG.WIND_MAP,
+    group=CONFIG.WIND_GROUP,
+    inputs={
+        "altitude": ALTITUDE,
+        "latitude": LATITUDE,
+        "longitude": LONGITUDE,
+    },
+    extrapolate=False,
+)
+
+# The map gives the wind toward east, north and up, at the vehicle
+WIND_VELOCITY <<= LOCAL_TO_LAUNCH @ StateArray([Wind.wind_east, Wind.wind_north, Wind.wind_up])
 
 
 # ---- Terrain ---- #
