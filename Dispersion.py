@@ -7,6 +7,7 @@ from Vehicle import (
     Vehicle,
     ETA_CSTAR,
     ETA_CF,
+    ATMOSPHERE_REALIZATION,
 )
 
 
@@ -15,6 +16,7 @@ from Vehicle import (
 PERTURBATIONS = {
     "ETA_CSTAR": (ETA_CSTAR, "offset", "uniform", -0.01, 0.01),
     "ETA_CF":    (ETA_CF,    "offset", "uniform", -0.01, 0.01),
+    "ATMOSPHERE": (ATMOSPHERE_REALIZATION, "choice", [f"atmosphere_{i:04d}" for i in range(1, 101)]),
 }
 
 

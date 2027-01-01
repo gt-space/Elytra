@@ -30,6 +30,7 @@ from Vehicle import (
     AMBIENT_TEMPERATURE,
     AMBIENT_DENSITY,
     AMBIENT_SPEED_OF_SOUND,
+    ATMOSPHERE_REALIZATION,
     GRAVITY,
 )
 
@@ -109,7 +110,7 @@ Atmosphere = Map.from_hdf5(
     "Atmosphere",
     Vehicle,
     CONFIG.ATMOSPHERE_MAP,
-    group=CONFIG.ATMOSPHERE_GROUP,
+    group=ATMOSPHERE_REALIZATION,
     inputs={
         "altitude": ALTITUDE,
         "latitude": LATITUDE,
