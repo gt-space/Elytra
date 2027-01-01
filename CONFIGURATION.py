@@ -158,8 +158,8 @@ FMV_STATE               = 0.0
 
 
 # ---- Shutdown ---- #
-OX_SHUTDOWN_VOLUME      = 0.5 * liter
-FUEL_SHUTDOWN_VOLUME    = 0.5 * liter
+OX_SHUTDOWN_VOLUME      = 0.01 * liter
+FUEL_SHUTDOWN_VOLUME    = 0.01 * liter
 
 
 # ---- Bang Bang ---- #
