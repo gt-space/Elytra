@@ -79,8 +79,8 @@ GROUND_SUPPORT_ACTIVE   = 1.0
 COPV_PRESSURE           = 3136.8638151333735 * psi
 COPV_TEMPERATURE        = 298.15
 
-OX_TANK_PRESSURE        = 343.77369702414484 * psi
-FUEL_TANK_PRESSURE      = 361.69760468420475 * psi
+OX_TANK_PRESSURE        = 339.97454722140264 * psi
+FUEL_TANK_PRESSURE      = 358.5550089417706 * psi
 
 OX_COLLAPSE_FACTOR      = 1.4
 FUEL_COLLAPSE_FACTOR    = 1.1
@@ -123,8 +123,8 @@ FUEL_SYSTEM_CDA         = 0.276636949 * inch**2
 # ============================================================================
 
 # ---- Injector ---- #
-OX_INJECTOR_CDA         = 0.44347826996038603 * inch**2
-FUEL_INJECTOR_CDA       = 0.23759267960333802 * inch**2
+OX_INJECTOR_CDA         = 0.4113111131656191 * inch**2
+FUEL_INJECTOR_CDA       = 0.22914951333600578 * inch**2
 
 OX_INJECTOR_MANIFOLD_PRESSURE   = atmosphere
 FUEL_INJECTOR_MANIFOLD_PRESSURE = atmosphere
@@ -135,10 +135,10 @@ CHAMBER_PRESSURE        = atmosphere
 
 
 # ---- Nozzle ---- #
-THROAT_AREA             = 17.848175390806922 * inch**2
-EXPANSION_RATIO         = 5.011522413650699
+THROAT_AREA             = 16.724788659038847 * inch**2
+EXPANSION_RATIO         = 4.54165334074429
 NFZ                     = 2     # 0: equilibrium, 1: frozen from the chamber, 2: frozen from the throat
-NOZZLE_POSITION_BODY    = [-9.504864549237215, 0.0, 0.0]
+NOZZLE_POSITION_BODY    = [-9.424937408985205, 0.0, 0.0]
 NOZZLE_DIRECTION_BODY   = [1.0, 0.0, 0.0]
 
 

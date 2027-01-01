@@ -1,11 +1,12 @@
 Part Number,Quantity,Material,Mass
-Nosecone,1,Carbon Fiber,35.857168 kg
-Avionics Bay,1,,8.590000 kg
-COPV,1,,40.750000 kg
-Intertank 1,1,,8.940000 kg
-Oxidizer Tank,1,Aluminum,28.066569 kg
-Intertank 2,1,,11.490000 kg
-Fuel Tank,1,Aluminum,19.947795 kg
-Intertank 3,1,,14.710000 kg
-Fin Can,1,Carbon Fiber,9.435343 kg
-Engine,1,,25.000000 kg
+Nosecone Shell,1,Carbon Fiber,10.513649 kg
+Nosecone Hardware,1,Mixed,24.202731 kg
+Avionics Bay,1,Mixed,8.590000 kg
+COPV Shell,1,Mixed,40.750000 kg
+Intertank 1,1,Mixed,8.940000 kg
+Oxidizer Tank Structure,1,Aluminum 6061,27.818489 kg
+Intertank 2,1,Mixed,11.490000 kg
+Fuel Tank Structure,1,Aluminum 6061,21.129773 kg
+Intertank 3,1,Mixed,14.710000 kg
+Fin Can,1,Carbon Fiber,10.442712 kg
+Engine,1,Mixed,25.000000 kg
