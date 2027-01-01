@@ -272,7 +272,7 @@ def fly(network, times, read_now):
     results = {}
 
     for time in times:
-        solver.solve(dt=CONFIG.DT, t_final=time, accuracy=CONFIG.SPACESHOT_ACCURACY)
+        solver.solve(dt=CONFIG.DT, t_final=time, adaptive=CONFIG.SPACESHOT_ACCURACY)
         results[time] = read_now()
 
     return results

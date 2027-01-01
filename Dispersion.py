@@ -105,7 +105,7 @@ PERTURBATIONS = {
 
 def fly():
 
-    Solver.solve(dt=CONFIG.DT, t_final=TIME, accuracy=CONFIG.SPACESHOT_ACCURACY)
+    Solver.solve(dt=CONFIG.DT, t_final=TIME, adaptive=CONFIG.SPACESHOT_ACCURACY)
 
     return {
         **SpaceShotFlight.read(RocketBody),
