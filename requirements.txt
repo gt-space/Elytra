@@ -4,7 +4,7 @@
 #
 #     python3 -m pip install -e path/to/spaceshot
 
-fullflow>=6.0.0
+fullflow>=6.0.1
 spaceshot>=0.0.1
 numpy
 scipy
