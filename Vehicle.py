@@ -43,6 +43,15 @@ OX_TANK_VOLUME = OX_TANK_CONTAINER.volume
 FUEL_TANK_VOLUME = FUEL_TANK_CONTAINER.volume
 
 
+# ---- Fins ---- #
+FINS = [VehicleLayout[f"Fin Can/Fin {number}"] for number in range(1, 5)]
+
+for fin, pivot, rotation, displacement in zip(FINS, CONFIG.FIN_PIVOTS, CONFIG.FIN_ROTATIONS, CONFIG.FIN_DISPLACEMENTS):
+    fin.pivot.value = pivot
+    fin.rotation.value = [angle * degree for angle in rotation]
+    fin.displacement.value = displacement
+
+
 # ---- Aerodynamics Map ---- #
 AERODYNAMICS_MAP = fplt.open(CONFIG.AERODYNAMICS_MAP)
 
@@ -153,7 +162,10 @@ ANGLE_OF_ATTACK = State()
 SIDESLIP_ANGLE = State()
 TOTAL_ANGLE_OF_ATTACK = State()
 
-# ---- Aerodynamic Force at Each Airframe Station: Body Frame, shape (stations, 3) [N] ---- #
+# ---- Strength of the Fins, Over What the Map Has ---- #
+FIN_FORCE_FACTOR = State(1.0)
+
+# ---- Aerodynamic Force at Each Station of the Body: Body Frame, shape (stations, 3) [N] ---- #
 AERODYNAMIC_LOAD_DISTRIBUTIONS_BODY = State()
 
 # ---- Aerodynamic Loads: Body Frame, Moment About the Dry Center of Gravity [N, N*m] ---- #

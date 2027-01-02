@@ -62,7 +62,9 @@ Source: [Vehicle.py](../Vehicle.py). Track names below reflect the current code.
 | `TOTAL_ANGLE_OF_ATTACK` | State | Total off-axis flow angle [rad]. | Total AoA [deg] |
 | `AERODYNAMIC_FORCE_BODY` | StateArray | Aerodynamic force in body axes [N]. | Aerodynamic Force Body [N] |
 | `AERODYNAMIC_MOMENT_BODY` | StateArray | Aerodynamic moment about dry CG [N·m]. | Aerodynamic Moment Body [N*m] |
-| `AERODYNAMIC_LOAD_DISTRIBUTIONS_BODY` | State | Aerodynamic force at each airframe station in body axes [N], shape (stations, 3). | Aerodynamic Load Distributions Body [N] |
+| `AERODYNAMIC_LOAD_DISTRIBUTIONS_BODY` | State | Aerodynamic force at each station of the body, without the fins, in body axes [N], shape (stations, 3). | Aerodynamic Load Distributions Body [N] |
+| `FIN_FORCE_FACTOR` | State | Strength of the fins, over what the map has. | None |
+| `FINS` | list of Parts | The four fins. Each has a rotation [rad] and a displacement [m], which its force follows. | Fin 1 Force Body [N] to Fin 4 Force Body [N] |
 | `CENTER_OF_PRESSURE_BODY` | StateArray | Small-angle center of pressure relative to dry CG [m]. | Center of Pressure Body [m] |
 | `STATIC_MARGIN` | State | Distance from the center of pressure forward to the wet CG, in body diameters. Positive is stable. | Static Margin [cal] |
 
@@ -169,9 +171,9 @@ Source: [Vehicle.py](../Vehicle.py). Track names below reflect the current code.
 | Dynamics/Motion.py | WEIGHT_BODY, THRUST_BODY, APPLIED_FORCE_BODY, APPLIED_MOMENT_BODY | Derived force and moment expressions, including Coriolis; support gating is applied to the net loads. |
 | Aerodynamics/Freestream.py | Freestream | Computes flow angles and Mach number from body-relative airflow and speed of sound. |
 | Aerodynamics/Freestream.py | StationAirflow / AirframeAirflow | Finds the airflow across the body and the angle of attack at each station, including the effect of body rotation. |
-| Aerodynamics/Aerodynamics.py | MachTable / NormalSlope, AxialCoefficient | Interpolates each station's coefficient at the current Mach number. |
-| Aerodynamics/NormalForce.py | NormalForce / AirframeNormalForce | Computes the sideways force at each station. |
-| Aerodynamics/AxialForce.py | AxialForce / AirframeAxialForce | Computes the drag at each station. |
+| StationTable.py | StationTable / BodyCoefficients | Looks up the coefficients of each station of the body. |
+| Aerodynamics.py | StationForce / BodyForce | Computes the force at each station of the body. |
+| Aerodynamics.py | SurfaceAirflow, Map, SurfaceForce / one of each for a fin | Finds the angles that a fin meets the air at, its coefficients, and its force and moment. |
 | Aerodynamics/Aerodynamics.py | STATIONS_BODY | Constant position of each airframe station relative to dry CG [m], shape (stations, 3). |
 | Aerodynamics/Aerodynamics.py | Airstream quantities | Connects airspeed, dynamic pressure, flow angles, Mach number and static margin. |
 | Layout/FluidDistribution.py | FluidDistribution, load_geometry, prepare_direction | Loads tank cells, prepares settling-direction geometry and computes liquid distribution. |

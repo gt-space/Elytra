@@ -3,19 +3,19 @@
 How to give every canard and fin its own angle, so that it feels wind and can roll the vehicle, without
 putting anything about Elytra's maps into spaceshot.
 
-**Nothing here is built yet.**
+**The fins are built, as [AERODYNAMICS_MAP.md](AERODYNAMICS_MAP.md) describes. The canards are not.**
 
 ## Where It Stands
 
-The air acts on 200 stations along the centerline. The fins are blended into the stations at the tail, and
-the canards are not in the aerodynamics at all.
+The air acts on 200 stations along the centerline and on each fin. The canards are not in the aerodynamics
+at all.
 
 | | Today |
 | --- | --- |
-| Fins, straight | Drag, and a sideways force that turns the nose into the wind |
-| Fin cant, canard deflection | No input, no effect |
+| Fins | One force each, with its own angle and position |
+| Canard deflection | No input, no effect |
 | Canard drag and lift | Missing, so the static margin is probably a little high |
-| Roll from the air, and roll damping | None, with or without wind |
+| Roll from the air, and roll damping | From the fins. Wind alone gives none |
 
 ## The Split
 
@@ -148,11 +148,11 @@ Work on a `control-surfaces` branch in both repositories. Finish the check of a 
 
 | Done | Step | Where | Check |
 | --- | --- | --- | --- |
-| [ ] | **1.** Move `MachTable`, the crossflow table and the base drag credit out of spaceshot | Both | The same flight, to rounding |
-| [ ] | **2.** Add `SurfaceAirflow` and `SurfaceForce` | spaceshot | One flat surface by hand. Four equal ones in wind give no roll |
-| [ ] | **3.** Write the fin and canard tables as maps | Elytra | The same numbers as the files they came from |
-| [ ] | **4.** Take the fins out of the body table, and add four of their own | Elytra | Straight fins give nearly the same flight as today |
-| [ ] | **5.** Add cant | Elytra | The roll rate settles near $\delta V / r$ |
+| [x] | **1.** Move `MachTable`, the crossflow table and the base drag credit out of spaceshot | Both | The same flight, to rounding |
+| [x] | **2.** Add `SurfaceAirflow` and `SurfaceForce` | spaceshot | One flat surface by hand. Four equal ones in wind give no roll |
+| [x] | **3.** Write the fin table as a map | Elytra | The same numbers as the files they came from |
+| [x] | **4.** Take the fins out of the body table, and add four of their own | Elytra | Straight fins give nearly the same flight as today |
+| [x] | **5.** Add cant | Elytra | The roll rate settles near $\delta V / r$ |
 | [ ] | **6.** Add four canards | Elytra | At zero deflection, no roll, a little more drag and a lower static margin |
 | [ ] | **7.** Add the factors, and put them in `Dispersion.py` | Elytra | At their starting values, the same flight as step 6 |
 | [ ] | **8.** Add actuators and a roll controller | Elytra | The canards stop the roll of 0.1° of cant |
