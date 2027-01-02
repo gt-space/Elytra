@@ -9,6 +9,14 @@ from Vehicle import (
     OMV_STATE,
     FMV_STATE,
     GROUND_SUPPORT_ACTIVE,
+    GUIDES_ON_RAIL,
+    INSTANT,
+    GUIDE_POP_TIMES,
+    GUIDES_POPPING_OFF,
+    RAIL_LEFT,
+    RAIL_FRICTION_FORCE,
+    THRUST,
+    WET_MASS,
     OX_TANK_LIQUID_VOLUME,
     FUEL_TANK_LIQUID_VOLUME,
     ALTITUDE_RATE,
@@ -53,9 +61,9 @@ FuelMainValve = Sequence(
 # Ground Support
 # ============================================================================
 
-def GroundSupport(t, support_state):
-    """Lets go when the main valves open."""
-    if t >= CONFIG.MAIN_VALVE_OPEN_TIME: return 0.0
+def GroundSupport(t, thrust, mass, friction, support_state):
+    """Lets go when the thrust can lift the vehicle."""
+    if t >= CONFIG.MAIN_VALVE_OPEN_TIME and thrust > 9.81 * mass + friction: return 0.0
     return support_state
 
 
@@ -64,9 +72,46 @@ GroundSupportRelease = Sequence(
     Vehicle,
     target=GROUND_SUPPORT_ACTIVE,
     function=GroundSupport,
-    inputs=[GROUND_SUPPORT_ACTIVE],
+    inputs=[THRUST, WET_MASS, RAIL_FRICTION_FORCE, GROUND_SUPPORT_ACTIVE],
     event=True,
 )
+
+
+# ============================================================================
+# Launch Rail
+# ============================================================================
+
+def OnRail(t, rail_left, pop_time, on_rail):
+    """A guide is on the rail until it reaches the end, or pops off."""
+    if rail_left <= 0.0 or t >= pop_time: return 0.0
+    return on_rail
+
+
+def PopOff(t, pop_time):
+    """1 for the instant that a guide pops off, and 0 otherwise."""
+    if pop_time <= t < pop_time + INSTANT: return 1.0
+    return 0.0
+
+
+for guide in range(len(CONFIG.RAIL_GUIDES)):
+
+    Sequence(
+        f"Rail Guide {guide + 1}",
+        Vehicle,
+        target=GUIDES_ON_RAIL[guide],
+        function=OnRail,
+        inputs=[RAIL_LEFT[guide], GUIDE_POP_TIMES[guide], GUIDES_ON_RAIL[guide]],
+        event=True,
+    )
+
+    Sequence(
+        f"Rail Guide {guide + 1} Pop Off",
+        Vehicle,
+        target=GUIDES_POPPING_OFF[guide],
+        function=PopOff,
+        inputs=[GUIDE_POP_TIMES[guide]],
+        event=True,
+    )
 
 
 # ============================================================================

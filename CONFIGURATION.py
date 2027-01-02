@@ -65,10 +65,24 @@ EARTH_ROTATION          = True
 BODY_AXIS               = [1.0, 0.0, 0.0]
 
 
-# ---- Dry Center of Gravity at the Start ---- #
-POSITION                = [0.0, 0.0, 0.0]
-QUATERNION              = [0.5**0.5, 0.0, -0.5**0.5, 0.0]   # straight up
+# ---- Ground Support ---- #
 GROUND_SUPPORT_ACTIVE   = 1.0
+
+
+# ---- Launch Rail ---- #
+# It sets where the vehicle starts and points. The launch frame is east, north and up, and the ground is at zero.
+RAIL_BASE               = [0.0, 0.0, 0.0]
+RAIL_ELEVATION          = 90.0      # above the horizon [deg]
+RAIL_AZIMUTH            = 90.0      # heading that it tilts toward, clockwise from north [deg]
+RAIL_LENGTH             = 15.0
+RAIL_START              = 9.5       # from the base to the nose tip, at the start
+RAIL_GUIDES             = [[-9.0, -0.16, 0.0], [-5.0, -0.16, 0.0]]      # any number of them, from the nose tip. TODO: placeholders
+RAIL_FRICTION_FORCE     = 0.0       # [N]
+
+# Each guide pops off at its own time. It gives the vehicle an instant kick, and its mass is gone.
+GUIDE_MASSES            = [0.0, 0.0]                            # on top of the bill of materials [kg]
+GUIDE_POP_TIMES         = [1.5, 1.5]                            # in the flight [s]. TODO: placeholders
+GUIDE_POP_IMPULSES      = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]    # body frame [N*s]
 
 
 # ---- Fins ---- #

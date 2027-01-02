@@ -76,7 +76,7 @@ TERRAIN_MAP = fplt.open(CONFIG.TERRAIN_MAP)
 EARTH_RATE_LAUNCH = StateArray.full((3,), 0.0)
 
 # ---- Launch Frame: Position of the Dry Center of Gravity (East, North, Up From the Pad) [m] ---- #
-POSITION = StateArray([State(v) for v in CONFIG.POSITION])
+POSITION = StateArray([State(v) for v in (0.0, 0.0, 0.0)])
 
 # ---- Launch Frame: Position of the Wet Center of Gravity [m] ---- #
 CG_POSITION = StateArray([State() for _ in range(3)])
@@ -103,7 +103,7 @@ ACCELERATION = StateArray([State() for _ in range(3)])
 ACCELERATION_BODY = StateArray([State() for _ in range(3)])
 
 # ---- Body Orientation ---- #
-QUATERNION = StateArray([State(v) for v in CONFIG.QUATERNION])
+QUATERNION = StateArray([State(v) for v in (1.0, 0.0, 0.0, 0.0)])
 
 # ---- Body-to-Launch Rotation ---- #
 ROTATION_BODY_TO_LAUNCH = StateArray([[State(float(i == j)) for j in range(3)] for i in range(3)])
@@ -120,6 +120,22 @@ ANGULAR_MOMENTUM_BODY = StateArray([State() for _ in range(3)])
 
 # ---- Ground Support ---- #
 GROUND_SUPPORT_ACTIVE = State(CONFIG.GROUND_SUPPORT_ACTIVE)
+
+# ---- Launch Rail ---- #
+RAIL_ELEVATION = State(CONFIG.RAIL_ELEVATION * degree)
+RAIL_AZIMUTH = State(CONFIG.RAIL_AZIMUTH * degree)
+RAIL_LENGTH = State(CONFIG.RAIL_LENGTH)
+RAIL_FRICTION_FORCE = State(CONFIG.RAIL_FRICTION_FORCE)
+
+# ---- Rail Guides: One for Each ---- #
+RAIL_LEFT = StateArray([State(CONFIG.RAIL_LENGTH) for _ in CONFIG.RAIL_GUIDES])
+GUIDES_ON_RAIL = StateArray([State(1.0) for _ in CONFIG.RAIL_GUIDES])
+GUIDES_POPPING_OFF = StateArray([State(0.0) for _ in CONFIG.RAIL_GUIDES])
+GUIDE_MASSES = StateArray([State(mass) for mass in CONFIG.GUIDE_MASSES])
+GUIDE_POP_TIMES = StateArray([State(time) for time in CONFIG.GUIDE_POP_TIMES])
+GUIDE_POP_IMPULSES = [StateArray([State(v) for v in impulse]) for impulse in CONFIG.GUIDE_POP_IMPULSES]
+INSTANT = 0.001     # how long the kick takes in the solver [s]
+RAIL_GUIDE_FORCES_BODY = State()
 
 # ---- Nozzle: Body Frame ---- #
 NOZZLE_POSITION_BODY = StateArray([State(v) for v in CONFIG.NOZZLE_POSITION_BODY])
@@ -400,6 +416,9 @@ Vehicle.track("Fuel Liquid Volume [L]", FUEL_TANK_LIQUID_VOLUME / liter)
 
 # ---- Main Valve & Shutdown Tracks ---- #
 Vehicle.track("Ground Support Active", GROUND_SUPPORT_ACTIVE)
+Vehicle.track("Guides On Rail", GUIDES_ON_RAIL)
+Vehicle.track("Rail Left [m]", RAIL_LEFT)
+Vehicle.track("Rail Guide Forces Body [N]", RAIL_GUIDE_FORCES_BODY)
 Vehicle.track("OMV State", OMV_STATE)
 Vehicle.track("FMV State", FMV_STATE)
 Vehicle.track("Shutdown Sequence", COMBUSTION_STATE)

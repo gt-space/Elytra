@@ -24,6 +24,9 @@ from Vehicle import (
     LIQUID_SETTLING_DIRECTION_BODY,
     OX_TANK_DEPTH,
     FUEL_TANK_DEPTH,
+    GUIDE_MASSES,
+    GUIDE_POP_TIMES,
+    INSTANT,
     WET_MASS,
     CG_DRY_BODY,
     CG_WET_BODY,
@@ -200,6 +203,12 @@ MASSES = [
         FuelDistribution.ullage_inertia_per_mass,
     ),
 ]
+
+
+# ---- Rail Guides, Until They Pop Off ---- #
+for guide, position in enumerate(CONFIG.RAIL_GUIDES):
+    gone = ((Vehicle.time - GUIDE_POP_TIMES[guide]) / INSTANT).clip(0.0, 1.0)
+    MASSES.append((GUIDE_MASSES[guide] * (1.0 - gone), position))
 
 
 # ---- Vehicle Mass Properties ---- #

@@ -1,4 +1,5 @@
-from spaceshot import Body, Coriolis
+import numpy as np
+from spaceshot import Body, Coriolis, LaunchRail, RailForces, RailGuides
 
 import CONFIGURATION as CONFIG
 from Commodities import VehicleInertia
@@ -18,6 +19,17 @@ from Vehicle import (
     ANGULAR_MOMENTUM_BODY,
     EARTH_RATE_LAUNCH,
     GROUND_SUPPORT_ACTIVE,
+    RAIL_ELEVATION,
+    RAIL_AZIMUTH,
+    RAIL_LENGTH,
+    GUIDES_ON_RAIL,
+    GUIDES_POPPING_OFF,
+    GUIDE_MASSES,
+    GUIDE_POP_IMPULSES,
+    INSTANT,
+    RAIL_FRICTION_FORCE,
+    RAIL_LEFT,
+    RAIL_GUIDE_FORCES_BODY,
     WET_MASS,
     CG_DRY_BODY,
     CG_WET_BODY,
@@ -59,6 +71,11 @@ VehicleCoriolis = Coriolis(
 )
 
 
+# ---- Rail Friction ---- #
+RAIL_ENGAGED = sum(GUIDES_ON_RAIL).clip(0.0, 1.0)      # until the last guide is off
+RAIL_FRICTION_BODY = -RAIL_FRICTION_FORCE * RAIL_ENGAGED * np.array(CONFIG.BODY_AXIS)
+
+
 # ---- Forces and Moments ---- #
 # Positions are from the nose tip. The moments of the air and Coriolis are about the dry center of gravity.
 FORCES = [
@@ -66,7 +83,12 @@ FORCES = [
     (WEIGHT_BODY, CG_WET_BODY),
     (AERODYNAMIC_FORCE_BODY, CG_DRY_BODY),
     (VehicleCoriolis.force, CG_DRY_BODY),
+    (RAIL_FRICTION_BODY, CG_DRY_BODY),
 ]
+
+# ---- Rail Guides Popping Off ---- #
+for guide, position in enumerate(CONFIG.RAIL_GUIDES):
+    FORCES.append((GUIDES_POPPING_OFF[guide] * GUIDE_POP_IMPULSES[guide] / INSTANT, position))
 
 MOMENTS = [
     AERODYNAMIC_MOMENT_BODY,
@@ -80,8 +102,26 @@ PORTS = [
 ]
 
 
+# ---- Launch Rail ---- #
+Rail = LaunchRail(
+    "Launch Rail",
+    Vehicle,
+    base=CONFIG.RAIL_BASE,
+    elevation=RAIL_ELEVATION,
+    azimuth=RAIL_AZIMUTH,
+    length=RAIL_LENGTH,
+    start=CONFIG.RAIL_START,
+    reference_point=CG_DRY_BODY,
+    engaged=RAIL_ENGAGED,
+)
+
+
+for guide, position in enumerate(CONFIG.RAIL_GUIDES):
+    PORTS.append((GUIDES_POPPING_OFF[guide] * GUIDE_MASSES[guide] / INSTANT, position))
+
+
 # ---- Motion ---- #
-# The pad holds the vehicle still until it lets go
+# The pad holds the vehicle still until it lets go, and then the rail guides it
 VehicleBody = Body(
     f"{CONFIG.NAME} Body",
     Vehicle,
@@ -90,6 +130,7 @@ VehicleBody = Body(
     moments=MOMENTS,
     ports=PORTS,
     free=1.0 - GROUND_SUPPORT_ACTIVE,
+    rail=Rail,
     position=POSITION,
     quaternion=QUATERNION,
     velocity=VELOCITY_BODY,
@@ -97,6 +138,27 @@ VehicleBody = Body(
     rotation=ROTATION_BODY_TO_LAUNCH,
     linear_momentum=LINEAR_MOMENTUM_BODY,
     angular_momentum=ANGULAR_MOMENTUM_BODY,
+)
+
+Guides = RailGuides(
+    "Rail Guides",
+    Vehicle,
+    rail=Rail,
+    body=VehicleBody,
+    guides=np.array(CONFIG.RAIL_GUIDES),
+    rail_left=RAIL_LEFT,
+)
+
+GuideForces = RailForces(
+    "Rail Forces",
+    Vehicle,
+    rail=Rail,
+    body=VehicleBody,
+    guides=np.array(CONFIG.RAIL_GUIDES),
+    on_rail=GUIDES_ON_RAIL,
+    forces=FORCES,
+    moments=MOMENTS,
+    guide_forces=RAIL_GUIDE_FORCES_BODY,
 )
 
 CG_POSITION <<= POSITION + ROTATION_BODY_TO_LAUNCH @ (CG_WET_BODY - CG_DRY_BODY)

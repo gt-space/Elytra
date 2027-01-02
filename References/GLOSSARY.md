@@ -41,6 +41,17 @@ Source: [Vehicle.py](../Vehicle.py). Track names below reflect the current code.
 | `ANGULAR_VELOCITY` | StateArray | Body-resolved angular rate relative to integration frame [rad/s]. | Angular Velocity Body [rad/s] |
 | `ANGULAR_ACCELERATION` | StateArray | Time derivative of body angular velocity [rad/s²]. | Angular Acceleration Body [rad/s2] |
 | `GROUND_SUPPORT_ACTIVE` | State | Temporary stationary support switch. | Ground Support Active |
+| `RAIL_ELEVATION` | State | Angle of the rail above the horizon [rad]. | None |
+| `RAIL_AZIMUTH` | State | Heading that the rail tilts toward, clockwise from north [rad]. | None |
+| `RAIL_LENGTH` | State | Length of the rail from its base [m]. | None |
+| `RAIL_FRICTION_FORCE` | State | Friction along the rail while on it [N]. | None |
+| `RAIL_LEFT` | StateArray | How far each guide is from the end of the rail [m]. Below zero, it is past the end. | Rail Left [m] |
+| `RAIL_GUIDE_FORCES_BODY` | State | Force of the rail on each guide, in body axes [N]. | Rail Guide Forces Body [N] |
+| `GUIDES_ON_RAIL` | StateArray | 1 for each guide on the rail, and 0 after. | Guides On Rail |
+| `GUIDES_POPPING_OFF` | StateArray | 1 for the instant that each guide pops off. | None |
+| `GUIDE_MASSES` | StateArray | Mass of each guide until it pops off [kg]. | None |
+| `GUIDE_POP_TIMES` | StateArray | When each guide pops off [s]. | None |
+| `GUIDE_POP_IMPULSES` | list of StateArrays | Kick from each guide as it pops off, in body axes [N*s]. | None |
 | `FORCE_BODY` | StateArray | Net applied body-axis force after support gating [N]. | — |
 | `MOMENT_BODY` | StateArray | Applied moment about dry CG after support gating [N·m]. | — |
 | `LINEAR_MOMENTUM_BODY` | StateArray | Body-resolved linear momentum [kg·m/s]. | — |
