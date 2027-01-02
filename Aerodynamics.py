@@ -1,12 +1,13 @@
+import h5py
 import numpy as np
 from fullflow import (
     Map,
-    State,
+    StateArray,
 )
 from spaceshot import (
     Freestream,
-    StaticMargin,
     StationForce,
+    SurfaceAngles,
     SurfaceForce,
 )
 
@@ -32,9 +33,13 @@ from Vehicle import (
     AERODYNAMIC_MOMENT_BODY,
     CENTER_OF_PRESSURE_BODY,
     STATIC_MARGIN,
-    FINS,
+    SURFACES,
+    SURFACE_FORCES_BODY,
+    DRAG_FACTOR,
+    BODY_FORCE_FACTOR,
     FIN_FORCE_FACTOR,
-    FIN_FORCES_BODY,
+    FIN_DEFLECTION_FACTOR,
+    BODY_SHIELDING_FACTOR,
 )
 
 
@@ -94,56 +99,109 @@ BodyForce = StationForce(
     velocity_body=AIR_RELATIVE_VELOCITY_BODY,
     angular_velocity=ANGULAR_VELOCITY,
     base_credit=COMBUSTION_STATE * BaseDrag.power_on_credit,
-    force=AERODYNAMIC_LOAD_DISTRIBUTIONS_BODY,
 )
 
+# Drag is along the body, and makes almost no moment
+AERODYNAMIC_LOAD_DISTRIBUTIONS_BODY <<= BodyForce.force * StateArray([DRAG_FACTOR, BODY_FORCE_FACTOR, BODY_FORCE_FACTOR])
 
-# ---- Fins ---- #
-# They share one table, which has all four outputs of the map side by side
-FIN_TABLE = State(np.stack(
-    [AERODYNAMICS_MAP.read(f"fin/outputs/{output}") for output in ("normal", "axial", "station", "radius")],
-    axis=-1,
-))
 
-FinForces = [
-    SurfaceForce(
-        f"Fin {number} Force",
+# ---- How the Air Meets Each Movable Surface ---- #
+SurfaceAirflow = {
+    name: SurfaceAngles(
+        f"{name} Angles",
         Vehicle,
-        surface=fin,
-        mach_table=AERODYNAMICS_MAP.read("fin/axes/mach"),
-        angle_table=AERODYNAMICS_MAP.read("fin/axes/angle_of_attack"),
-        wind_table=AERODYNAMICS_MAP.read("fin/axes/wind_angle"),
-        deflection_table=AERODYNAMICS_MAP.read("fin/axes/deflection"),
-        table=FIN_TABLE,
-        mach_number=MACH_NUMBER,
-        dynamic_pressure=DYNAMIC_PRESSURE,
-        reference_area=REFERENCE_AREA,
+        surface=surface,
         reference_point=CG_DRY_BODY,
         body_axis=BODY_AXIS,
         velocity_body=AIR_RELATIVE_VELOCITY_BODY,
         angular_velocity=ANGULAR_VELOCITY,
-        strength=FIN_FORCE_FACTOR,
-        force=force,
     )
-    for number, (fin, force) in enumerate(zip(FINS, FIN_FORCES_BODY), start=1)
-]
+    for name, surface in SURFACES.items()
+}
+
+
+# ---- Movable Surfaces ---- #
+# A table of the map that is not here is used as it is
+TABLE_FACTORS = {
+    "drag": DRAG_FACTOR,
+    "fin force": FIN_FORCE_FACTOR,
+    "fin deflection": FIN_DEFLECTION_FACTOR,
+    "body shielding": BODY_SHIELDING_FACTOR,
+}
+
+
+def add_up_tables(name):
+    """The force and moment coefficients of a surface, from all of its tables in the map.
+
+    The axes of a table say what it depends on. One with the name of a surface is the deflection of that one."""
+
+    airflow = SurfaceAirflow[name]
+    conditions = {
+        "angle_of_attack": airflow.angle_of_attack,
+        "wind_angle": airflow.wind_angle,
+        **{other: SurfaceAirflow[other].deflection for other in SURFACES},
+    }
+    totals = {f"{kind}_{direction}": 0.0 for kind in ("force", "moment") for direction in ("forward", "outward", "around")}
+
+    with h5py.File(CONFIG.AERODYNAMICS_MAP) as file:
+        tables = {
+            table: {axis: (float(points[0]), float(points[-1])) for axis, points in group["axes"].items()}
+            for table, group in file[f"surfaces/{name}"].items()
+        }
+
+    for table, axes in tables.items():
+        # An angle past the end of a table uses the last one
+        inputs = {axis: conditions[axis].clip(*ends) for axis, ends in axes.items() if axis != "mach"}
+        if "mach" in axes:
+            inputs["mach"] = MACH_NUMBER
+
+        coefficients = Map.from_hdf5(
+            f"{name} {table}",
+            Vehicle,
+            CONFIG.AERODYNAMICS_MAP,
+            group=f"surfaces/{name}/{table}",
+            inputs=inputs,
+        )
+        for output in coefficients.output_maps:
+            totals[output] = totals[output] + TABLE_FACTORS.get(table, 1.0) * getattr(coefficients, output)
+
+    return list(totals.values())
+
+
+SurfaceForces = []
+
+for name, surface in SURFACES.items():
+    coefficients = add_up_tables(name)
+
+    SurfaceForces.append(SurfaceForce(
+        f"{name} Force",
+        Vehicle,
+        surface=surface,
+        directions=SurfaceAirflow[name].directions,
+        force_coefficients=coefficients[:3],
+        moment_coefficients=coefficients[3:],
+        dynamic_pressure=DYNAMIC_PRESSURE,
+        reference_area=REFERENCE_AREA,
+        reference_length=REFERENCE_DIAMETER,
+        reference_point=CG_DRY_BODY,
+        body_axis=BODY_AXIS,
+        force=SURFACE_FORCES_BODY[name],
+    ))
 
 
 # ---- Total Force and Moment About the Dry Center of Gravity ---- #
-AERODYNAMIC_FORCE_BODY <<= BodyForce.force.sum(axis=0) + sum(FIN_FORCES_BODY)
-AERODYNAMIC_MOMENT_BODY <<= BodyForce.moment + sum(fin.moment for fin in FinForces)
+AERODYNAMIC_FORCE_BODY <<= AERODYNAMIC_LOAD_DISTRIBUTIONS_BODY.sum(axis=0) + sum(SURFACE_FORCES_BODY.values())
+AERODYNAMIC_MOMENT_BODY <<= BODY_FORCE_FACTOR * BodyForce.moment + sum(surface.moment for surface in SurfaceForces)
 
 
 # ---- Static Stability ---- #
-VehicleStaticMargin = StaticMargin(
-    "Static Margin",
+Stability = Map.from_hdf5(
+    "Stability",
     Vehicle,
-    body=BodyForce,
-    surface=FinForces[0],
-    surfaces=len(FINS),
-    center_of_gravity=CG_WET_BODY,
-    body_axis=BODY_AXIS,
-    reference_length=REFERENCE_DIAMETER,
-    center_of_pressure=CENTER_OF_PRESSURE_BODY,
-    static_margin=STATIC_MARGIN,
+    CONFIG.AERODYNAMICS_MAP,
+    group="stability",
+    inputs={"mach": MACH_NUMBER},
 )
+
+CENTER_OF_PRESSURE_BODY <<= StateArray([-Stability.center_of_pressure, 0.0, 0.0])
+STATIC_MARGIN <<= (CG_WET_BODY[0] + Stability.center_of_pressure) / REFERENCE_DIAMETER

@@ -52,6 +52,10 @@ for fin, pivot, rotation, displacement in zip(FINS, CONFIG.FIN_PIVOTS, CONFIG.FI
     fin.displacement.value = displacement
 
 
+# ---- Every Movable Surface, by Its Name in the Aerodynamics Map ---- #
+SURFACES = {f"Fin {number}": fin for number, fin in enumerate(FINS, start=1)}
+
+
 # ---- Aerodynamics Map ---- #
 AERODYNAMICS_MAP = fplt.open(CONFIG.AERODYNAMICS_MAP)
 
@@ -162,14 +166,18 @@ ANGLE_OF_ATTACK = State()
 SIDESLIP_ANGLE = State()
 TOTAL_ANGLE_OF_ATTACK = State()
 
-# ---- Strength of the Fins, Over What the Map Has ---- #
-FIN_FORCE_FACTOR = State(1.0)
+# ---- Uncertainty of the Aerodynamics Map: 1 Is What the Map Has, and 0 Leaves It Out ---- #
+DRAG_FACTOR = State(1.0)                # drag of the body and the surfaces
+BODY_FORCE_FACTOR = State(1.0)          # force across the body
+FIN_FORCE_FACTOR = State(1.0)           # force across a straight fin
+FIN_DEFLECTION_FACTOR = State(1.0)      # what turning or rolling adds to a fin
+BODY_SHIELDING_FACTOR = State(0.0)      # roll from the body blocking the air to some fins. The map only has a rough guess.
 
 # ---- Aerodynamic Force at Each Station of the Body: Body Frame, shape (stations, 3) [N] ---- #
 AERODYNAMIC_LOAD_DISTRIBUTIONS_BODY = State()
 
-# ---- Aerodynamic Force on Each Fin: Body Frame [N] ---- #
-FIN_FORCES_BODY = [State() for _ in FINS]
+# ---- Aerodynamic Force on Each Movable Surface: Body Frame [N] ---- #
+SURFACE_FORCES_BODY = {name: State() for name in SURFACES}
 
 # ---- Aerodynamic Loads: Body Frame, Moment About the Dry Center of Gravity [N, N*m] ---- #
 AERODYNAMIC_FORCE_BODY = StateArray([State() for _ in range(3)])
@@ -351,8 +359,8 @@ Vehicle.track("Mach Number", MACH_NUMBER)
 Vehicle.track("Aerodynamic Force Body [N]", AERODYNAMIC_FORCE_BODY)
 Vehicle.track("Aerodynamic Moment Body [N*m]", AERODYNAMIC_MOMENT_BODY)
 Vehicle.track("Aerodynamic Load Distributions Body [N]", AERODYNAMIC_LOAD_DISTRIBUTIONS_BODY)
-for number, force in enumerate(FIN_FORCES_BODY, start=1):
-    Vehicle.track(f"Fin {number} Force Body [N]", force)
+for name, force in SURFACE_FORCES_BODY.items():
+    Vehicle.track(f"{name} Force Body [N]", force)
 Vehicle.track("Center of Pressure Body [m]", CENTER_OF_PRESSURE_BODY)
 Vehicle.track("Static Margin [cal]", STATIC_MARGIN)
 

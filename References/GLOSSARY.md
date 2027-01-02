@@ -63,8 +63,14 @@ Source: [Vehicle.py](../Vehicle.py). Track names below reflect the current code.
 | `AERODYNAMIC_FORCE_BODY` | StateArray | Aerodynamic force in body axes [N]. | Aerodynamic Force Body [N] |
 | `AERODYNAMIC_MOMENT_BODY` | StateArray | Aerodynamic moment about dry CG [N·m]. | Aerodynamic Moment Body [N*m] |
 | `AERODYNAMIC_LOAD_DISTRIBUTIONS_BODY` | State | Aerodynamic force at each station of the body, without the fins, in body axes [N], shape (stations, 3). | Aerodynamic Load Distributions Body [N] |
-| `FIN_FORCE_FACTOR` | State | Strength of the fins, over what the map has. | None |
-| `FINS` | list of Parts | The four fins. Each has a rotation [rad] and a displacement [m], which its force follows. | Fin 1 Force Body [N] to Fin 4 Force Body [N] |
+| `DRAG_FACTOR` | State | Multiplies the drag of the body and the surfaces. | None |
+| `BODY_FORCE_FACTOR` | State | Multiplies the force across the body. | None |
+| `FIN_FORCE_FACTOR` | State | Multiplies the force across a straight fin. | None |
+| `FIN_DEFLECTION_FACTOR` | State | Multiplies what turning or rolling adds to a fin. | None |
+| `BODY_SHIELDING_FACTOR` | State | Multiplies the roll from the body blocking the air to some fins. Starts at 0. | None |
+| `SURFACES` | dictionary of Parts | Every movable surface, by its name in the aerodynamics map. | None |
+| `SURFACE_FORCES_BODY` | dictionary of States | Aerodynamic force on each movable surface, in body axes [N]. | Fin 1 Force Body [N] to Fin 4 Force Body [N] |
+| `FINS` | list of Parts | The four fins. Each has a rotation [rad] and a displacement [m], which its force follows. | None |
 | `CENTER_OF_PRESSURE_BODY` | StateArray | Small-angle center of pressure relative to dry CG [m]. | Center of Pressure Body [m] |
 | `STATIC_MARGIN` | State | Distance from the center of pressure forward to the wet CG, in body diameters. Positive is stable. | Static Margin [cal] |
 

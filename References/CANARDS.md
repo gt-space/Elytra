@@ -19,14 +19,12 @@ at all.
 
 ## The Split
 
-spaceshot has a component that works for any fin or canard, `SurfaceForce`. Elytra gives it a part of the
-layout, a table of the aerodynamics map and a strength:
+spaceshot has two components that work for any movable surface. `SurfaceAngles` finds how the air meets it,
+and `SurfaceForce` makes a force and a moment of its coefficients. The coefficients come from the tables of the
+surface in the aerodynamics map.
 
-```python
-SurfaceForce("Canard 1 Force", Vehicle, surface=CANARD_1, map_file=..., group="canard", strength=CANARD_FACTOR, ...)
-```
-
-Better data is then another table in the same format, with no other change.
+To add the canards, put their parts in `SURFACES` in `Vehicle.py`, and their tables in the map. Their wake is one
+more table of each fin, with the angle of a canard as an axis.
 
 A map with one total for the whole vehicle also fits. Its force and moment go into the `FORCES` and
 `MOMENTS` lists that `Body` already takes. spaceshot only needs new code for new physics, such as a body that
@@ -118,9 +116,9 @@ The file is not laid out as a FullFlow map, so a short script has to write it as
 | Surface finish | Fixed at 30 µm. The deck also has 10 and 20 | Drag factor |
 | Thinner air at altitude | No. The deck is for sea level at every Mach number, so friction drag is probably too low up high | The same drag factor, leaning high |
 | Canard wake on the fins | No | Factor on the canard roll that is left |
-| Body shielding the far side | No | Shielding factor for each surface |
+| Body shielding the far side | A rough guess | `BODY_SHIELDING_FACTOR` |
 | Crooked fins and canards | No | An angle for each surface |
-| Strength of the fins and canards | One value | Factor for each set |
+| Strength of the fins and canards | One value | `FIN_FORCE_FACTOR`, and one for the canards |
 | Stall, and wind on the pad | No | Hold the force at the last angle of the table, and do not trust results that depend on it |
 | Bending of fins and body | No | A factor cannot cover this |
 
@@ -129,8 +127,7 @@ of them. This shows how much a guess matters, not whether it is right. If changi
 decides whether the canards can stop the roll, that is the first CFD to run.
 
 **Later maps.** Do not put all eight angles into one table: 30 Mach numbers, 10 angles of attack, 8 roll angles
-and 5 positions for each surface are almost a billion points. Use one table for each kind of surface, and a small
-one for what the canard wake does to the fins.
+and 5 positions for each surface are almost a billion points. Use a table for each effect.
 
 ## Steps
 
@@ -139,12 +136,12 @@ Work on a `control-surfaces` branch in both repositories. Finish the check of a 
 | Done | Step | Where | Check |
 | --- | --- | --- | --- |
 | [x] | **1.** Put the crossflow into the body table | Both | The same flight, to rounding |
-| [x] | **2.** Add `SurfaceForce` | spaceshot | One flat surface by hand. Four equal ones in wind give no roll |
+| [x] | **2.** Add `SurfaceAngles` and `SurfaceForce` | spaceshot | One flat surface by hand. Four equal ones in wind give no roll |
 | [x] | **3.** Write the fin table as a map | Elytra | The same numbers as the files they came from |
 | [x] | **4.** Take the fins out of the body table, and add four of their own | Elytra | Straight fins give nearly the same flight as today |
 | [x] | **5.** Add cant | Elytra | The roll rate settles near $\delta V / r$ |
 | [ ] | **6.** Add four canards | Elytra | At zero deflection, no roll, a little more drag and a lower static margin |
-| [ ] | **7.** Add the factors, and put them in `Dispersion.py` | Elytra | At their starting values, the same flight as step 6 |
+| [ ] | **7.** Add the factors of the canards, and put them all in `Dispersion.py` | Elytra | At their starting values, the same flight as step 6 |
 | [ ] | **8.** Add actuators and a roll controller | Elytra | The canards stop the roll of 0.1° of cant |
 
 In step 4, **the fins must leave the body table when they become separate**, or they count twice. Their drag
