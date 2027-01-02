@@ -13,7 +13,7 @@ from scipy.constants import (
 NAME                    = "Elytra"
 DT                      = 0.02
 T_FINAL                 = 200
-ACCURACY                = None 
+ADAPTIVE                = None  #TODO(saaketh) Set to 1e-4 later
 FILENAME                = "Flight"
 VERBOSE                 = False
 STATISTICS              = False
@@ -74,7 +74,7 @@ GROUND_SUPPORT_ACTIVE   = 1.0
 # ---- Fins ---- #
 # Fin 1 points along +y, fin 2 along +z, fin 3 along -y and fin 4 along -z
 FIN_PIVOTS              = [[-9.261, 0.147, 0.0], [-9.261, 0.0, 0.147], [-9.261, -0.147, 0.0], [-9.261, 0.0, -0.147]]     # middle of the root
-FIN_ROTATIONS           = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]                          # about x, y and z [deg]
+FIN_ROTATIONS           = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]   # about x, y and z [deg]
 FIN_DISPLACEMENTS       = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
 
 

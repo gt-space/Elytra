@@ -29,7 +29,7 @@ def fly():
     return Solver.solve(
         dt=CONFIG.DT,
         t_final=CONFIG.T_FINAL,
-        adaptive=CONFIG.ACCURACY,
+        adaptive=CONFIG.ADAPTIVE,
         history="minimal",
         store={
             "Altitude [km]": "max",
