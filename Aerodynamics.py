@@ -1,5 +1,8 @@
 import numpy as np
-from fullflow import Map
+from fullflow import (
+    Map,
+    State,
+)
 from spaceshot import (
     Freestream,
     StaticMargin,
@@ -31,6 +34,7 @@ from Vehicle import (
     STATIC_MARGIN,
     FINS,
     FIN_FORCE_FACTOR,
+    FIN_FORCES_BODY,
 )
 
 
@@ -75,8 +79,11 @@ BaseDrag = Map.from_hdf5(
 BodyForce = StationForce(
     "Body Force",
     Vehicle,
-    map_file=CONFIG.AERODYNAMICS_MAP,
-    group="body",
+    mach_table=AERODYNAMICS_MAP.read("body/axes/mach"),
+    angle_table=AERODYNAMICS_MAP.read("body/axes/angle_of_attack"),
+    station_table=AERODYNAMICS_MAP.read("body/axes/station"),
+    normal_table=AERODYNAMICS_MAP.read("body/outputs/normal"),
+    axial_table=AERODYNAMICS_MAP.read("body/outputs/axial"),
     mach_number=MACH_NUMBER,
     angle_of_attack=TOTAL_ANGLE_OF_ATTACK,
     airspeed=AIRSPEED,
@@ -92,13 +99,22 @@ BodyForce = StationForce(
 
 
 # ---- Fins ---- #
+# They share one table, which has all four outputs of the map side by side
+FIN_TABLE = State(np.stack(
+    [AERODYNAMICS_MAP.read(f"fin/outputs/{output}") for output in ("normal", "axial", "station", "radius")],
+    axis=-1,
+))
+
 FinForces = [
     SurfaceForce(
         f"Fin {number} Force",
         Vehicle,
         surface=fin,
-        map_file=CONFIG.AERODYNAMICS_MAP,
-        group="fin",
+        mach_table=AERODYNAMICS_MAP.read("fin/axes/mach"),
+        angle_table=AERODYNAMICS_MAP.read("fin/axes/angle_of_attack"),
+        wind_table=AERODYNAMICS_MAP.read("fin/axes/wind_angle"),
+        deflection_table=AERODYNAMICS_MAP.read("fin/axes/deflection"),
+        table=FIN_TABLE,
         mach_number=MACH_NUMBER,
         dynamic_pressure=DYNAMIC_PRESSURE,
         reference_area=REFERENCE_AREA,
@@ -107,16 +123,14 @@ FinForces = [
         velocity_body=AIR_RELATIVE_VELOCITY_BODY,
         angular_velocity=ANGULAR_VELOCITY,
         strength=FIN_FORCE_FACTOR,
+        force=force,
     )
-    for number, fin in enumerate(FINS, start=1)
+    for number, (fin, force) in enumerate(zip(FINS, FIN_FORCES_BODY), start=1)
 ]
-
-for number, fin in enumerate(FinForces, start=1):
-    Vehicle.track(f"Fin {number} Force Body [N]", fin.force)
 
 
 # ---- Total Force and Moment About the Dry Center of Gravity ---- #
-AERODYNAMIC_FORCE_BODY <<= BodyForce.force.sum(axis=0) + sum(fin.force for fin in FinForces)
+AERODYNAMIC_FORCE_BODY <<= BodyForce.force.sum(axis=0) + sum(FIN_FORCES_BODY)
 AERODYNAMIC_MOMENT_BODY <<= BodyForce.moment + sum(fin.moment for fin in FinForces)
 
 
@@ -124,15 +138,12 @@ AERODYNAMIC_MOMENT_BODY <<= BodyForce.moment + sum(fin.moment for fin in FinForc
 VehicleStaticMargin = StaticMargin(
     "Static Margin",
     Vehicle,
-    map_file=CONFIG.AERODYNAMICS_MAP,
-    body_group="body",
-    surface_group="fin",
+    body=BodyForce,
+    surface=FinForces[0],
     surfaces=len(FINS),
-    mach_number=MACH_NUMBER,
     center_of_gravity=CG_WET_BODY,
     body_axis=BODY_AXIS,
     reference_length=REFERENCE_DIAMETER,
-    surface_strength=FIN_FORCE_FACTOR,
     center_of_pressure=CENTER_OF_PRESSURE_BODY,
     static_margin=STATIC_MARGIN,
 )

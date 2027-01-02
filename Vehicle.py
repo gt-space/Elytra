@@ -168,6 +168,9 @@ FIN_FORCE_FACTOR = State(1.0)
 # ---- Aerodynamic Force at Each Station of the Body: Body Frame, shape (stations, 3) [N] ---- #
 AERODYNAMIC_LOAD_DISTRIBUTIONS_BODY = State()
 
+# ---- Aerodynamic Force on Each Fin: Body Frame [N] ---- #
+FIN_FORCES_BODY = [State() for _ in FINS]
+
 # ---- Aerodynamic Loads: Body Frame, Moment About the Dry Center of Gravity [N, N*m] ---- #
 AERODYNAMIC_FORCE_BODY = StateArray([State() for _ in range(3)])
 AERODYNAMIC_MOMENT_BODY = StateArray([State() for _ in range(3)])
@@ -348,6 +351,8 @@ Vehicle.track("Mach Number", MACH_NUMBER)
 Vehicle.track("Aerodynamic Force Body [N]", AERODYNAMIC_FORCE_BODY)
 Vehicle.track("Aerodynamic Moment Body [N*m]", AERODYNAMIC_MOMENT_BODY)
 Vehicle.track("Aerodynamic Load Distributions Body [N]", AERODYNAMIC_LOAD_DISTRIBUTIONS_BODY)
+for number, force in enumerate(FIN_FORCES_BODY, start=1):
+    Vehicle.track(f"Fin {number} Force Body [N]", force)
 Vehicle.track("Center of Pressure Body [m]", CENTER_OF_PRESSURE_BODY)
 Vehicle.track("Static Margin [cal]", STATIC_MARGIN)
 
