@@ -170,11 +170,9 @@ Source: [Vehicle.py](../Vehicle.py). Track names below reflect the current code.
 | Dynamics/Kinematics.py | Kinematics / VehicleKinematics | Provides position and quaternion dynamics from velocities. |
 | Dynamics/Motion.py | WEIGHT_BODY, THRUST_BODY, APPLIED_FORCE_BODY, APPLIED_MOMENT_BODY | Derived force and moment expressions, including Coriolis; support gating is applied to the net loads. |
 | Aerodynamics/Freestream.py | Freestream | Computes flow angles and Mach number from body-relative airflow and speed of sound. |
-| Aerodynamics/Freestream.py | StationAirflow / AirframeAirflow | Finds the airflow across the body and the angle of attack at each station, including the effect of body rotation. |
-| Aerodynamics.py | StationTable / BodyCoefficients | Looks up the coefficients of each station of the body. |
-| Aerodynamics.py | StationForce / BodyForce | Computes the force at each station of the body. |
-| Aerodynamics.py | SurfaceAirflow, Map, SurfaceForce / one of each for a fin | Finds the angles that a fin meets the air at, its coefficients, and its force and moment. |
-| Aerodynamics/Aerodynamics.py | STATIONS_BODY | Constant position of each airframe station relative to dry CG [m], shape (stations, 3). |
+| Aerodynamics.py | StationForce / BodyForce | Computes the force at each station of the body, and their moment, from the aerodynamics map. |
+| Aerodynamics.py | SurfaceForce / FinForces | Computes the force and moment of each fin from the aerodynamics map. |
+| Aerodynamics.py | StaticMargin / VehicleStaticMargin | Computes the center of pressure and the static margin. |
 | Aerodynamics/Aerodynamics.py | Airstream quantities | Connects airspeed, dynamic pressure, flow angles, Mach number and static margin. |
 | Layout/FluidDistribution.py | FluidDistribution, load_geometry, prepare_direction | Loads tank cells, prepares settling-direction geometry and computes liquid distribution. |
 | Layout/Layout.py | COPVFluidDistribution, OxFluidDistribution, FuelFluidDistribution, VehicleInertia | Instantiates container distributions and aggregate mass properties. |

@@ -19,28 +19,18 @@ at all.
 
 ## The Split
 
-spaceshot knows where a surface is and how the air meets it. Elytra knows how strong it is.
-
-| Step | Where | What it does |
-| --- | --- | --- |
-| 1. `SurfaceAirflow` | spaceshot | The angle of the air to the surface, its Mach number and its dynamic pressure |
-| 2. `Map` and factors | Elytra | Turns these into a normal force coefficient and a drag coefficient |
-| 3. `SurfaceForce` | spaceshot | Turns the coefficients into a force and a moment on the vehicle |
-
-**The rule: spaceshot has components that work for any vehicle, and nothing about Elytra's maps or its
-correction factors.** `SurfaceForce` only takes coefficients as States. Better data then changes step 2 and nothing else:
+spaceshot has a component that works for any fin or canard, `SurfaceForce`. Elytra gives it a part of the
+layout, a table of the aerodynamics map and a strength:
 
 ```python
-CANARD_1_FORCE.normal_coefficient <<= CanardMap.normal * CANARD_FACTOR     # first
-CANARD_1_FORCE.normal_coefficient <<= FullMap.canard_1                     # later
+SurfaceForce("Canard 1 Force", Vehicle, surface=CANARD_1, map_file=..., group="canard", strength=CANARD_FACTOR, ...)
 ```
+
+Better data is then another table in the same format, with no other change.
 
 A map with one total for the whole vehicle also fits. Its force and moment go into the `FORCES` and
 `MOMENTS` lists that `Body` already takes. spaceshot only needs new code for new physics, such as a body that
 bends.
-
-The body keeps its stations. What depends on the layout of a map moves to Elytra: `MachTable`, the crossflow
-table inside `NormalForce`, and the base drag credit inside `AxialForce`.
 
 ## Equations
 
@@ -148,8 +138,8 @@ Work on a `control-surfaces` branch in both repositories. Finish the check of a 
 
 | Done | Step | Where | Check |
 | --- | --- | --- | --- |
-| [x] | **1.** Move `MachTable`, the crossflow table and the base drag credit out of spaceshot | Both | The same flight, to rounding |
-| [x] | **2.** Add `SurfaceAirflow` and `SurfaceForce` | spaceshot | One flat surface by hand. Four equal ones in wind give no roll |
+| [x] | **1.** Put the crossflow into the body table | Both | The same flight, to rounding |
+| [x] | **2.** Add `SurfaceForce` | spaceshot | One flat surface by hand. Four equal ones in wind give no roll |
 | [x] | **3.** Write the fin table as a map | Elytra | The same numbers as the files they came from |
 | [x] | **4.** Take the fins out of the body table, and add four of their own | Elytra | Straight fins give nearly the same flight as today |
 | [x] | **5.** Add cant | Elytra | The roll rate settles near $\delta V / r$ |
