@@ -1,8 +1,7 @@
-from time import perf_counter
-
 from fullflow import (
     Transient,
 )
+from spaceshot import Timer
 
 import CONFIGURATION as CONFIG
 
@@ -45,7 +44,6 @@ def fly(filename=CONFIG.FILENAME):
 
 if __name__ == "__main__":
 
-    start = perf_counter()
-    initialize()
-    fly()
-    print(f"Elapsed time: {perf_counter() - start:.2f} seconds")
+    with Timer():
+        initialize()
+        fly()
