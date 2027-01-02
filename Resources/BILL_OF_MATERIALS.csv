@@ -8,5 +8,9 @@ Oxidizer Tank Structure,1,Aluminum 6061,27.818489 kg
 Intertank 2,1,Mixed,11.490000 kg
 Fuel Tank Structure,1,Aluminum 6061,21.129773 kg
 Intertank 3,1,Mixed,14.710000 kg
-Fin Can,1,Carbon Fiber,10.442712 kg
+Boattail,1,Carbon Fiber,3.418824 kg
+Fin 1,1,Carbon Fiber,1.755972 kg
+Fin 2,1,Carbon Fiber,1.755972 kg
+Fin 3,1,Carbon Fiber,1.755972 kg
+Fin 4,1,Carbon Fiber,1.755972 kg
 Engine,1,Mixed,25.000000 kg
