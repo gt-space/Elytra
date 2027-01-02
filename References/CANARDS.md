@@ -19,9 +19,9 @@ at all.
 
 ## The Split
 
-spaceshot has two components that work for any movable surface. `SurfaceAngles` finds how the air meets it,
-and `SurfaceForce` makes a force and a moment of its coefficients. The coefficients come from the tables of the
-surface in the aerodynamics map.
+spaceshot has three components that work for any movable surface. `SurfaceAngles` finds how the air meets it,
+`SurfaceCoefficients` looks up its tables in the aerodynamics map and adds them together, and `SurfaceForce`
+makes a force and a moment of them.
 
 To add the canards, put their parts in `SURFACES` in `Vehicle.py`, and their tables in the map. Their wake is one
 more table of each fin, with the angle of a canard as an axis.
@@ -136,7 +136,7 @@ Work on a `control-surfaces` branch in both repositories. Finish the check of a 
 | Done | Step | Where | Check |
 | --- | --- | --- | --- |
 | [x] | **1.** Put the crossflow into the body table | Both | The same flight, to rounding |
-| [x] | **2.** Add `SurfaceAngles` and `SurfaceForce` | spaceshot | One flat surface by hand. Four equal ones in wind give no roll |
+| [x] | **2.** Add `SurfaceAngles`, `SurfaceCoefficients` and `SurfaceForce` | spaceshot | One flat surface by hand. Four equal ones in wind give no roll |
 | [x] | **3.** Write the fin table as a map | Elytra | The same numbers as the files they came from |
 | [x] | **4.** Take the fins out of the body table, and add four of their own | Elytra | Straight fins give nearly the same flight as today |
 | [x] | **5.** Add cant | Elytra | The roll rate settles near $\delta V / r$ |

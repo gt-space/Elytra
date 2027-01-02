@@ -1,4 +1,3 @@
-import h5py
 import numpy as np
 from fullflow import (
     Map,
@@ -8,6 +7,7 @@ from spaceshot import (
     Freestream,
     StationForce,
     SurfaceAngles,
+    SurfaceCoefficients,
     SurfaceForce,
 )
 
@@ -105,7 +105,7 @@ BodyForce = StationForce(
 AERODYNAMIC_LOAD_DISTRIBUTIONS_BODY <<= BodyForce.force * StateArray([DRAG_FACTOR, BODY_FORCE_FACTOR, BODY_FORCE_FACTOR])
 
 
-# ---- How the Air Meets Each Movable Surface ---- #
+# ---- Movable Surfaces: How the Air Meets Each One ---- #
 SurfaceAirflow = {
     name: SurfaceAngles(
         f"{name} Angles",
@@ -119,74 +119,51 @@ SurfaceAirflow = {
     for name, surface in SURFACES.items()
 }
 
+DEFLECTIONS = {name: airflow.deflection for name, airflow in SurfaceAirflow.items()}
 
-# ---- Movable Surfaces ---- #
-# A table of the map that is not here is used as it is
-TABLE_FACTORS = {
-    "drag": DRAG_FACTOR,
-    "fin force": FIN_FORCE_FACTOR,
-    "fin deflection": FIN_DEFLECTION_FACTOR,
-    "body shielding": BODY_SHIELDING_FACTOR,
+
+# ---- Movable Surfaces: Coefficients From the Map ---- #
+SurfaceTables = {
+    name: SurfaceCoefficients(
+        f"{name} Coefficients",
+        Vehicle,
+        map_file=CONFIG.AERODYNAMICS_MAP,
+        map_group=f"surfaces/{name}",
+        inputs={
+            "mach": MACH_NUMBER,
+            "angle_of_attack": airflow.angle_of_attack,
+            "wind_angle": airflow.wind_angle,
+            **DEFLECTIONS,
+        },
+        factors={
+            "drag": DRAG_FACTOR,
+            "fin force": FIN_FORCE_FACTOR,
+            "fin deflection": FIN_DEFLECTION_FACTOR,
+            "body shielding": BODY_SHIELDING_FACTOR,
+        },
+    )
+    for name, airflow in SurfaceAirflow.items()
 }
 
 
-def add_up_tables(name):
-    """The force and moment coefficients of a surface, from all of its tables in the map.
-
-    The axes of a table say what it depends on. One with the name of a surface is the deflection of that one."""
-
-    airflow = SurfaceAirflow[name]
-    conditions = {
-        "angle_of_attack": airflow.angle_of_attack,
-        "wind_angle": airflow.wind_angle,
-        **{other: SurfaceAirflow[other].deflection for other in SURFACES},
-    }
-    totals = {f"{kind}_{direction}": 0.0 for kind in ("force", "moment") for direction in ("forward", "outward", "around")}
-
-    with h5py.File(CONFIG.AERODYNAMICS_MAP) as file:
-        tables = {
-            table: {axis: (float(points[0]), float(points[-1])) for axis, points in group["axes"].items()}
-            for table, group in file[f"surfaces/{name}"].items()
-        }
-
-    for table, axes in tables.items():
-        # An angle past the end of a table uses the last one
-        inputs = {axis: conditions[axis].clip(*ends) for axis, ends in axes.items() if axis != "mach"}
-        if "mach" in axes:
-            inputs["mach"] = MACH_NUMBER
-
-        coefficients = Map.from_hdf5(
-            f"{name} {table}",
-            Vehicle,
-            CONFIG.AERODYNAMICS_MAP,
-            group=f"surfaces/{name}/{table}",
-            inputs=inputs,
-        )
-        for output in coefficients.output_maps:
-            totals[output] = totals[output] + TABLE_FACTORS.get(table, 1.0) * getattr(coefficients, output)
-
-    return list(totals.values())
-
-
-SurfaceForces = []
-
-for name, surface in SURFACES.items():
-    coefficients = add_up_tables(name)
-
-    SurfaceForces.append(SurfaceForce(
+# ---- Movable Surfaces: Force and Moment ---- #
+SurfaceForces = [
+    SurfaceForce(
         f"{name} Force",
         Vehicle,
         surface=surface,
         directions=SurfaceAirflow[name].directions,
-        force_coefficients=coefficients[:3],
-        moment_coefficients=coefficients[3:],
+        force_coefficients=SurfaceTables[name].force_coefficients,
+        moment_coefficients=SurfaceTables[name].moment_coefficients,
         dynamic_pressure=DYNAMIC_PRESSURE,
         reference_area=REFERENCE_AREA,
         reference_length=REFERENCE_DIAMETER,
         reference_point=CG_DRY_BODY,
         body_axis=BODY_AXIS,
         force=SURFACE_FORCES_BODY[name],
-    ))
+    )
+    for name, surface in SURFACES.items()
+]
 
 
 # ---- Total Force and Moment About the Dry Center of Gravity ---- #
