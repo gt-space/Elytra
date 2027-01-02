@@ -1,3 +1,4 @@
+import h5py
 import numpy as np
 from scipy.interpolate import interpn
 from fullflow import (
@@ -107,6 +108,19 @@ VehicleGravity = Gravity(
 )
 
 
+# ---- Where to Look in a Map ---- #
+def place_in(filename, group):
+    """The latitude and longitude of the vehicle. Past the edge of the map, this is the nearest place that it has."""
+
+    with h5py.File(filename) as file:
+        axes = file[group]["axes"]
+
+        return {
+            name: place.clip(float(axes[name][0]), float(axes[name][-1]))
+            for name, place in (("latitude", LATITUDE), ("longitude", LONGITUDE))
+        }
+
+
 # ---- Atmosphere ---- #
 Atmosphere = Map.from_hdf5(
     "Atmosphere",
@@ -115,8 +129,7 @@ Atmosphere = Map.from_hdf5(
     group=ATMOSPHERE_REALIZATION,
     inputs={
         "altitude": ALTITUDE,
-        "latitude": LATITUDE,
-        "longitude": LONGITUDE,
+        **place_in(CONFIG.ATMOSPHERE_MAP, CONFIG.ATMOSPHERE_GROUP),
     },
     extrapolate=False,
 )
@@ -135,8 +148,7 @@ Wind = Map.from_hdf5(
     group=WIND_REALIZATION,
     inputs={
         "altitude": ALTITUDE,
-        "latitude": LATITUDE,
-        "longitude": LONGITUDE,
+        **place_in(CONFIG.WIND_MAP, CONFIG.WIND_GROUP),
     },
     extrapolate=False,
 )
@@ -151,10 +163,7 @@ Terrain = Map.from_hdf5(
     Vehicle,
     CONFIG.TERRAIN_MAP,
     group=CONFIG.TERRAIN_GROUP,
-    inputs={
-        "latitude": LATITUDE,
-        "longitude": LONGITUDE,
-    },
+    inputs=place_in(CONFIG.TERRAIN_MAP, CONFIG.TERRAIN_GROUP),
     extrapolate=False,
 )
 
