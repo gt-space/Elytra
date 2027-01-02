@@ -8,12 +8,12 @@ from spaceshot import (
     Freestream,
     StationAirflow,
     StationForce,
+    StationTable,
     SurfaceAirflow,
     SurfaceForce,
 )
 
 import CONFIGURATION as CONFIG
-from StationTable import StationTable
 from Vehicle import (
     Vehicle,
     AERODYNAMICS_MAP,

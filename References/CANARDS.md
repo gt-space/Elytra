@@ -27,8 +27,8 @@ spaceshot knows where a surface is and how the air meets it. Elytra knows how st
 | 2. `Map` and factors | Elytra | Turns these into a normal force coefficient and a drag coefficient |
 | 3. `SurfaceForce` | spaceshot | Turns the coefficients into a force and a moment on the vehicle |
 
-**The rule: spaceshot never sees a map, a file, a Mach table or a correction factor.** It only takes
-coefficients as States. Better data then changes step 2 and nothing else:
+**The rule: spaceshot has components that work for any vehicle, and nothing about Elytra's maps or its
+correction factors.** `SurfaceForce` only takes coefficients as States. Better data then changes step 2 and nothing else:
 
 ```python
 CANARD_1_FORCE.normal_coefficient <<= CanardMap.normal * CANARD_FACTOR     # first
