@@ -8,6 +8,3 @@ fullflow>=6.0.1
 spaceshot>=0.0.1
 numpy
 scipy
-
-# Only to read the STEP file
-# build123d>=0.15

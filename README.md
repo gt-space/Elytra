@@ -18,6 +18,7 @@ python3 Dispersion.py       # a Monte Carlo, saved to Dispersion.h5
 | `Dynamics.py` | The forces on the vehicle, and its motion |
 | `Pressurization.py`, `Tanks.py`, `Engine.py` | The fluid system |
 | `Controls.py`, `Sequences.py` | Bang-bang, switch valves, main valves and apogee |
+| `Generators/` | Makes the maps in `Resources`. See [Generators/README.md](Generators/README.md) |
 
 `LAYOUT_MAP.h5` and `BILL_OF_MATERIALS.csv` have the mass, center of gravity and inertia of each section, and the shape of each tank, from the vehicle sizer. They are to be replaced by the ones from the CAD.
 

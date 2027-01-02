@@ -1,0 +1,11 @@
+# Only to make new maps. A flight does not need these.
+#
+#     python3 -m pip install -r Generators/requirements.txt
+
+openatm>=0.2.0
+thermoprop>=2.1.2,<3
+rasterio
+pyproj>=3.5
+certifi
+build123d>=0.15
+tzdata; sys_platform == "win32"
