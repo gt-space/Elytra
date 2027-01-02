@@ -10,7 +10,7 @@ from Vehicle import (
     FMV_STATE,
     GROUND_SUPPORT_ACTIVE,
     GUIDES_ON_RAIL,
-    INSTANT,
+    GUIDE_POP_DURATION,
     GUIDE_POP_TIMES,
     GUIDES_POPPING_OFF,
     RAIL_LEFT,
@@ -89,7 +89,7 @@ def OnRail(t, rail_left, pop_time, on_rail):
 
 def PopOff(t, pop_time):
     """1 for the instant that a guide pops off, and 0 otherwise."""
-    if pop_time <= t < pop_time + INSTANT: return 1.0
+    if pop_time <= t < pop_time + GUIDE_POP_DURATION: return 1.0
     return 0.0
 
 

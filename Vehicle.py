@@ -134,7 +134,7 @@ GUIDES_POPPING_OFF = StateArray([State(0.0) for _ in CONFIG.RAIL_GUIDES])
 GUIDE_MASSES = StateArray([State(mass) for mass in CONFIG.GUIDE_MASSES])
 GUIDE_POP_TIMES = StateArray([State(time) for time in CONFIG.GUIDE_POP_TIMES])
 GUIDE_POP_IMPULSES = [StateArray([State(v) for v in impulse]) for impulse in CONFIG.GUIDE_POP_IMPULSES]
-INSTANT = 0.001     # how long the kick takes in the solver [s]
+GUIDE_POP_DURATION = 0.001     # how long the kick takes in the solver [s]
 RAIL_GUIDE_FORCES_BODY = State()
 
 # ---- Nozzle: Body Frame ---- #

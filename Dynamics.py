@@ -26,7 +26,7 @@ from Vehicle import (
     GUIDES_POPPING_OFF,
     GUIDE_MASSES,
     GUIDE_POP_IMPULSES,
-    INSTANT,
+    GUIDE_POP_DURATION,
     RAIL_FRICTION_FORCE,
     RAIL_LEFT,
     RAIL_GUIDE_FORCES_BODY,
@@ -88,7 +88,7 @@ FORCES = [
 
 # ---- Rail Guides Popping Off ---- #
 for guide, position in enumerate(CONFIG.RAIL_GUIDES):
-    FORCES.append((GUIDES_POPPING_OFF[guide] * GUIDE_POP_IMPULSES[guide] / INSTANT, position))
+    FORCES.append((GUIDES_POPPING_OFF[guide] * GUIDE_POP_IMPULSES[guide] / GUIDE_POP_DURATION, position))
 
 MOMENTS = [
     AERODYNAMIC_MOMENT_BODY,
@@ -117,7 +117,7 @@ Rail = LaunchRail(
 
 
 for guide, position in enumerate(CONFIG.RAIL_GUIDES):
-    PORTS.append((GUIDES_POPPING_OFF[guide] * GUIDE_MASSES[guide] / INSTANT, position))
+    PORTS.append((GUIDES_POPPING_OFF[guide] * GUIDE_MASSES[guide] / GUIDE_POP_DURATION, position))
 
 
 # ---- Motion ---- #
