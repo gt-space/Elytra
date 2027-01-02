@@ -15,8 +15,8 @@ DT                      = 0.02
 T_FINAL                 = 200
 ACCURACY                = None 
 FILENAME                = "Flight"
-VERBOSE                 = True
-STATISTICS              = True
+VERBOSE                 = False
+STATISTICS              = False
 APOGEE                  = True
 
 
